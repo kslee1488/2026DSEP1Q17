@@ -11,7 +11,7 @@
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- KaTeX for crisp LaTeX rendering -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
@@ -23,7 +23,7 @@
 
   <style>
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     /* Custom subtle scrollbars for the solution panel */
@@ -152,20 +152,28 @@
           </svg>
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+          <h1 id="header-title" class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
             Question 17: 3D Pyramid Trigonometry (<span class="math-inline">$VABCD$</span>)
           </h1>
-          <p class="text-xs text-slate-500">
+          <p id="header-subtitle" class="text-xs text-slate-500">
             Interactive 3D Geometric Walkthrough &amp; Complete LaTeX Solution
           </p>
         </div>
       </div>
 
-      <!-- Playback Controls -->
-      <div class="flex items-center gap-2">
+      <!-- Playback & Language Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- English / Traditional Chinese Toggle Button -->
+        <button id="btn-lang-toggle" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer" title="Switch Language / 切換語言">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>
+          </svg>
+          <span id="lang-label">繁體中文</span>
+        </button>
+
         <button id="btn-prev" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer" title="Previous Step">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-          <span class="hidden sm:inline">Prev</span>
+          <span id="prev-label" class="hidden sm:inline">Prev</span>
         </button>
 
         <button id="btn-play" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5 cursor-pointer" title="Auto-play walkthrough">
@@ -175,7 +183,7 @@
         </button>
 
         <button id="btn-next" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer" title="Next Step">
-          <span class="hidden sm:inline">Next</span>
+          <span id="next-label" class="hidden sm:inline">Next</span>
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
         </button>
       </div>
@@ -230,14 +238,14 @@
         <!-- Bottom Camera Presets Overlay Bar -->
         <div class="bg-slate-950/90 border-t border-slate-800 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1">Camera:</span>
+            <span id="cam-bar-label" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1">Camera:</span>
             <button data-cam="figure2" class="cam-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white text-xs font-medium transition cursor-pointer">Figure 2</button>
             <button data-cam="planeABCD" class="cam-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white text-xs font-medium transition cursor-pointer">Base $ABCD$</button>
             <button data-cam="sideDEF" class="cam-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white text-xs font-medium transition cursor-pointer">Dihedral $\triangle DEF$</button>
             <button data-cam="triDVF" class="cam-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white text-xs font-medium transition cursor-pointer">Elevation $\triangle DVF$</button>
             <button data-cam="top" class="cam-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white text-xs font-medium transition cursor-pointer">Top View</button>
           </div>
-          <div class="text-[11px] text-slate-400 hidden sm:block">
+          <div id="cam-hint" class="text-[11px] text-slate-400 hidden sm:block">
             Drag to rotate &bull; Scroll to zoom
           </div>
         </div>
@@ -248,7 +256,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            <h3 class="text-xs sm:text-sm font-bold text-slate-800">Interactive 3D Lab (Explore Part b)</h3>
+            <h3 id="lab-title" class="text-xs sm:text-sm font-bold text-slate-800">Interactive 3D Lab (Explore Part b)</h3>
           </div>
           <button id="btn-reset-lab" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
             Reset to Given ($65^\circ$)
@@ -259,7 +267,7 @@
           <!-- Slider 1: Dihedral Angle -->
           <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
             <div class="flex items-center justify-between text-xs mb-1.5">
-              <span class="font-semibold text-slate-700">Inclination of plane $ABCD$ ($\angle DEF$)</span>
+              <span id="lab-tilt-label" class="font-semibold text-slate-700">Inclination of plane $ABCD$ ($\angle DEF$)</span>
               <span id="readout-tilt" class="font-bold text-indigo-600">$65.0^\circ$</span>
             </div>
             <input id="slider-tilt" type="range" min="25" max="85" step="0.5" value="65" class="w-full cursor-pointer" />
@@ -273,11 +281,11 @@
           <!-- Slider 2: Rotate V around F keeping VD = 80 cm -->
           <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
             <div class="flex items-center justify-between text-xs mb-1.5">
-              <span class="font-semibold text-slate-700">Orbit $V$ on ground ($VD = 80\text{ cm}$ fixed)</span>
+              <span id="lab-vpos-label" class="font-semibold text-slate-700">Orbit $V$ on ground ($VD = 80\text{ cm}$ fixed)</span>
               <span id="readout-vpos" class="font-bold text-cyan-600">$165^\circ$</span>
             </div>
             <input id="slider-vpos" type="range" min="115" max="245" step="1" value="165" class="w-full cursor-pointer" />
-            <div class="text-[11px] text-slate-500 mt-1">
+            <div id="lab-vpos-hint" class="text-[11px] text-slate-500 mt-1">
               Notice $DF$ &amp; $\angle DVF$ stay <strong>invariant</strong> wherever $V$ lies on the circle!
             </div>
           </div>
@@ -290,7 +298,7 @@
     <section class="lg:col-span-5 flex flex-col gap-3.5">
 
       <!-- Problem Statement Card -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+      <div id="problem-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
         <div class="flex items-center justify-between gap-2 mb-2">
           <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">Problem Statement</span>
           <span class="text-xs font-medium text-slate-500">Total: 6 marks</span>
@@ -305,7 +313,7 @@
       </div>
 
       <!-- Summary Answers Quick Strip -->
-      <div class="grid grid-cols-3 gap-2.5">
+      <div id="summary-strip" class="grid grid-cols-3 gap-2.5">
         <div class="bg-white rounded-xl border border-slate-200 p-3 text-center shadow-sm">
           <div class="text-[11px] font-semibold text-slate-500 uppercase">Part (a)(i)</div>
           <div class="text-sm sm:text-base font-bold text-cyan-700 mt-0.5">$AC \approx 82.9\text{ cm}$</div>
@@ -563,6 +571,7 @@
 
       // Dynamic state (modifiable via interactive sliders)
       const state = {
+        lang: 'en',       // 'en' or 'zh' (Traditional Chinese)
         tiltDeg: 65,      // Dihedral angle between plane ABCD and horizontal ground
         vAzimuthDeg: 165, // Azimuth angle of V around F on ground plane (degrees)
         currentStep: 0,
@@ -627,59 +636,409 @@
       }
 
       // --------------------------------------------------------------------------
-      // 2. STEP METADATA & CAMERA PRESETS
+      // 2. STEP METADATA, BILINGUAL CONTENT (EN / 繁體中文) & CAMERA PRESETS
       // --------------------------------------------------------------------------
-      const STEPS = [
-        {
-          badge: 'Overview',
-          shortLabel: 'Overview',
-          title: 'Pyramid $VABCD$ on Horizontal Ground',
-          subtitle: 'Face $VAB$ rests on the horizontal ground while quadrilateral $ABCD$ tilts upward.',
-          cam: { theta: -0.18, phi: 1.18, radius: 19.5, target: [0.3, 2.2, 0.0] }
-        },
-        {
-          badge: 'Step 1 • (a)(i)',
-          shortLabel: '(a)(i) $AC$',
-          title: 'Find Distance $AC$ via Cosine Rule',
-          subtitle: 'In $\\triangle ADC$, $AD=70\\text{ cm}$, $CD=100\\text{ cm}$, $\\angle ADC=55^\\circ \\implies AC \\approx 82.9\\text{ cm}$.',
-          cam: { theta: 0.14, phi: 1.18, radius: 16.5, target: [1.5, 2.8, -0.5] }
-        },
-        {
-          badge: 'Step 2 • (a)(ii)',
-          shortLabel: '$\\angle ACD, \\angle ACB$',
-          title: 'Find $\\angle ACD$ and $\\angle ACB$',
-          subtitle: 'Sine Rule gives $\\angle ACD \\approx 43.77^\\circ$, so $\\angle ACB = 130^\\circ - 43.77^\\circ \\approx 86.23^\\circ$.',
-          cam: { theta: 0.28, phi: 1.16, radius: 16.0, target: [2.2, 2.7, -0.5] }
-        },
-        {
-          badge: 'Step 3 • (a)(ii)',
-          shortLabel: '$\\angle BAD$',
-          title: 'Find $\\angle ABC$ and $\\angle BAD$',
-          subtitle: 'In $\\triangle ABC$, $\\angle ABC \\approx 66.77^\\circ$. By angle sum of $ABCD$, $\\angle BAD \\approx 108.2^\\circ$.',
-          cam: { theta: 0.18, phi: 1.16, radius: 16.8, target: [1.8, 2.4, -0.3] }
-        },
-        {
-          badge: 'Step 4 • (b)',
-          shortLabel: 'Perp. $DE$',
-          title: 'Drop Perpendicular $DE \\perp AB$',
-          subtitle: 'Since $\\angle BAD$ is obtuse, $E$ lies on $BA$ produced. $DE = 70\\sin 71.77^\\circ \\approx 66.49\\text{ cm}$.',
-          cam: { theta: -0.35, phi: 1.12, radius: 15.8, target: [-2.2, 2.4, 0.6] }
-        },
-        {
-          badge: 'Step 5 • (b)',
-          shortLabel: 'Height $DF$',
-          title: 'Find Vertical Height $DF$ via $\\angle DEF = 65^\\circ$',
-          subtitle: 'Looking along $AB$, right $\\triangle DEF$ reveals the dihedral angle $65^\\circ$ and $DF \\approx 60.26\\text{ cm}$.',
-          cam: { theta: -1.42, phi: 1.32, radius: 15.2, target: [-3.5, 2.6, 0.2] }
-        },
-        {
-          badge: 'Step 6 • (b)',
-          shortLabel: '$\\angle DVF$ Verdict',
-          title: 'Find $\\angle DVF$ and Check the Claim',
-          subtitle: 'In vertical right $\\triangle DVF$, $\\sin\\angle DVF = \\frac{DF}{VD} \\implies \\angle DVF \\approx 48.9^\\circ < 50^\\circ$ (Correct!).',
-          cam: { theta: -0.58, phi: 1.24, radius: 16.2, target: [-4.8, 2.5, -0.2] }
-        }
+      const STEP_CAMS = [
+        { theta: -0.18, phi: 1.18, radius: 19.5, target: [0.3, 2.2, 0.0] },
+        { theta: 0.14,  phi: 1.18, radius: 16.5, target: [1.5, 2.8, -0.5] },
+        { theta: 0.28,  phi: 1.16, radius: 16.0, target: [2.2, 2.7, -0.5] },
+        { theta: 0.18,  phi: 1.16, radius: 16.8, target: [1.8, 2.4, -0.3] },
+        { theta: -0.35, phi: 1.12, radius: 15.8, target: [-2.2, 2.4, 0.6] },
+        { theta: -1.42, phi: 1.32, radius: 15.2, target: [-3.5, 2.6, 0.2] },
+        { theta: -0.58, phi: 1.24, radius: 16.2, target: [-4.8, 2.5, -0.2] }
       ];
+
+      const I18N = {
+        en: {
+          docTitle: '3D Pyramid Trigonometry — Interactive Solution',
+          langBtn: '繁體中文',
+          headerTitle: 'Question 17: 3D Pyramid Trigonometry (<span class="math-inline">$VABCD$</span>)',
+          headerSubtitle: 'Interactive 3D Geometric Walkthrough &amp; Complete LaTeX Solution',
+          prev: 'Prev',
+          next: 'Next',
+          autoPlay: 'Auto Play',
+          pause: 'Pause',
+          labelsOn: 'Labels: On',
+          labelsOff: 'Labels: Off',
+          replayTitle: 'Replay step animation',
+          camBarLabel: 'Camera:',
+          camHint: 'Drag to rotate &bull; Scroll to zoom',
+          camBtns: {
+            figure2: 'Figure 2',
+            planeABCD: 'Base $ABCD$',
+            sideDEF: 'Dihedral $\\triangle DEF$',
+            triDVF: 'Elevation $\\triangle DVF$',
+            top: 'Top View'
+          },
+          labTitle: 'Interactive 3D Lab (Explore Part b)',
+          labReset: 'Reset to Given ($65^\\circ$)',
+          labTiltLabel: 'Inclination of plane $ABCD$ ($\\angle DEF$)',
+          labVposLabel: 'Orbit $V$ on ground ($VD = 80\\text{ cm}$ fixed)',
+          labVposHint: 'Notice $DF$ &amp; $\\angle DVF$ stay <strong>invariant</strong> wherever $V$ lies on the circle!',
+          ref50Tex: '50^\\circ\\text{ ref.}',
+          problemHtml: `
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">Problem Statement</span>
+              <span class="text-xs font-medium text-slate-500">Total: 6 marks</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              In Figure 2, the base of the pyramid $VABCD$ is the quadrilateral $ABCD$. The face $VAB$ of the pyramid lies on the horizontal ground. It is given that $AB = 90\\text{ cm}$, $AD = 70\\text{ cm}$, $CD = 100\\text{ cm}$, $\\angle ADC = 55^\\circ$ and $\\angle BCD = 130^\\circ$.
+            </p>
+            <div class="mt-2.5 space-y-1.5 text-xs sm:text-sm text-slate-700 border-t border-slate-100 pt-2.5">
+              <div><strong>(a)</strong> Find (i) the distance between $A$ and $C$, and (ii) $\\angle BAD$. <span class="text-slate-400 text-xs">(4 marks)</span></div>
+              <div><strong>(b)</strong> It is given that $VD = 80\\text{ cm}$. A student finds that the angle between the plane $ABCD$ and the horizontal ground is $65^\\circ$. The student claims that the angle between $VD$ and the horizontal ground is less than $50^\\circ$. Is the claim correct? Explain your answer. <span class="text-slate-400 text-xs">(2 marks)</span></div>
+            </div>
+          `,
+          summaryHtml: `
+            <div class="bg-white rounded-xl border border-slate-200 p-3 text-center shadow-sm">
+              <div class="text-[11px] font-semibold text-slate-500 uppercase">Part (a)(i)</div>
+              <div class="text-sm sm:text-base font-bold text-cyan-700 mt-0.5">$AC \\approx 82.9\\text{ cm}$</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-3 text-center shadow-sm">
+              <div class="text-[11px] font-semibold text-slate-500 uppercase">Part (a)(ii)</div>
+              <div class="text-sm sm:text-base font-bold text-indigo-700 mt-0.5">$\\angle BAD \\approx 108^\\circ$</div>
+            </div>
+            <div class="bg-white rounded-xl border border-emerald-200 bg-emerald-50/40 p-3 text-center shadow-sm">
+              <div class="text-[11px] font-semibold text-emerald-700 uppercase">Part (b)</div>
+              <div class="text-sm sm:text-base font-bold text-emerald-700 mt-0.5">Correct ($48.9^\\circ$)</div>
+            </div>
+          `,
+          steps: [
+            {
+              badge: 'Overview',
+              shortLabel: 'Overview',
+              title: 'Pyramid $VABCD$ on Horizontal Ground',
+              subtitle: 'Face $VAB$ rests on the horizontal ground while quadrilateral $ABCD$ tilts upward.',
+              cardTitle: 'Setup &amp; Geometric Strategy',
+              cardTag: 'View 3D',
+              cardBody: `
+                <p>First, notice that all measurements in part (a) lie purely inside the <strong>planar quadrilateral</strong> $ABCD$. We split $ABCD$ into two triangles, $\\triangle ADC$ and $\\triangle ABC$, using diagonal $AC$.</p>
+                <p>In part (b), we move into <strong>3D space</strong>: the line of intersection between plane $ABCD$ and the horizontal ground (plane $VAB$) is the line $AB$. Dropping perpendiculars from $D$ to $AB$ and to the ground gives two right-angled triangles that yield the elevation angle of $VD$.</p>
+              `
+            },
+            {
+              badge: 'Step 1 • (a)(i)',
+              shortLabel: '(a)(i) $AC$',
+              title: 'Find Distance $AC$ via Cosine Rule',
+              subtitle: 'In $\\triangle ADC$, $AD=70\\text{ cm}$, $CD=100\\text{ cm}$, $\\angle ADC=55^\\circ \\implies AC \\approx 82.9\\text{ cm}$.',
+              cardTitle: 'Part (a)(i): Find the distance $AC$',
+              cardTag: 'Cosine Rule',
+              cardBody: `
+                <p>Consider $\\triangle ADC$, where $AD = 70\\text{ cm}$, $CD = 100\\text{ cm}$, and $\\angle ADC = 55^\\circ$. By the <strong>cosine formula</strong>:</p>
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                  $$AC^2 = AD^2 + CD^2 - 2(AD)(CD)\\cos\\angle ADC$$
+                  $$AC = \\sqrt{70^2 + 100^2 - 2(70)(100)\\cos 55^\\circ}$$
+                  $$AC = \\sqrt{4900 + 10000 - 14000\\cos 55^\\circ}$$
+                  $$AC \\approx \\sqrt{6869.9299} \\approx 82.8850\\text{ cm}$$
+                </div>
+                <div class="flex items-center gap-2 bg-cyan-50 border border-cyan-200 rounded-xl px-3 py-2 text-cyan-900 font-semibold">
+                  <span>Answer (a)(i):</span>
+                  <span>$AC \\approx 82.9\\text{ cm}$ (cor. to 3 sig. fig.)</span>
+                </div>
+              `
+            },
+            {
+              badge: 'Step 2 • (a)(ii)',
+              shortLabel: '$\\angle ACD, \\angle ACB$',
+              title: 'Find $\\angle ACD$ and $\\angle ACB$',
+              subtitle: 'Sine Rule gives $\\angle ACD \\approx 43.77^\\circ$, so $\\angle ACB = 130^\\circ - 43.77^\\circ \\approx 86.23^\\circ$.',
+              cardTitle: 'Part (a)(ii): Find $\\angle ACD$ and $\\angle ACB$',
+              cardTag: 'Sine Rule',
+              cardBody: `
+                <p>In $\\triangle ADC$, apply the <strong>sine formula</strong> to find $\\angle ACD$ (since $AD &lt; CD$, $\\angle ACD$ must be acute):</p>
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                  $$\\frac{\\sin\\angle ACD}{AD} = \\frac{\\sin\\angle ADC}{AC}$$
+                  $$\\sin\\angle ACD = \\frac{70\\sin 55^\\circ}{82.8850} \\approx 0.69181$$
+                  $$\\angle ACD \\approx 43.7735^\\circ$$
+                </div>
+                <p>Since $\\angle BCD = 130^\\circ$, subtract $\\angle ACD$ to obtain $\\angle ACB$:</p>
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                  $$\\angle ACB = \\angle BCD - \\angle ACD = 130^\\circ - 43.7735^\\circ \\approx 86.2265^\\circ$$
+                </div>
+              `
+            },
+            {
+              badge: 'Step 3 • (a)(ii)',
+              shortLabel: '$\\angle BAD$',
+              title: 'Find $\\angle ABC$ and $\\angle BAD$',
+              subtitle: 'In $\\triangle ABC$, $\\angle ABC \\approx 66.77^\\circ$. By angle sum of $ABCD$, $\\angle BAD \\approx 108.2^\\circ$.',
+              cardTitle: 'Part (a)(ii): Find $\\angle ABC$ and $\\angle BAD$',
+              cardTag: 'Polygon Sum',
+              cardBody: `
+                <p>In $\\triangle ABC$, we have $AB = 90\\text{ cm}$, $AC \\approx 82.8850\\text{ cm}$, and $\\angle ACB \\approx 86.2265^\\circ$. By the <strong>sine formula</strong> (note $AC &lt; AB \\implies \\angle ABC$ is acute):</p>
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                  $$\\frac{\\sin\\angle ABC}{AC} = \\frac{\\sin\\angle ACB}{AB}$$
+                  $$\\sin\\angle ABC = \\frac{82.8850 \\sin 86.2265^\\circ}{90} \\approx 0.91895$$
+                  $$\\angle ABC \\approx 66.7728^\\circ$$
+                </div>
+                <p>Using the angle sum of quadrilateral $ABCD$ ($360^\\circ$):</p>
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                  $$\\angle BAD = 360^\\circ - \\angle ADC - \\angle BCD - \\angle ABC$$
+                  $$\\angle BAD = 360^\\circ - 55^\\circ - 130^\\circ - 66.7728^\\circ \\approx 108.2272^\\circ$$
+                </div>
+                <p class="text-xs text-slate-500">
+                  <em>Check:</em> $\\angle CAD = 180^\\circ - 55^\\circ - 43.77^\\circ = 81.23^\\circ$ and $\\angle BAC = 180^\\circ - 86.23^\\circ - 66.77^\\circ = 27.00^\\circ$, giving $\\angle BAD = 81.23^\\circ + 27.00^\\circ = 108.23^\\circ$.
+                </p>
+                <div class="flex items-center gap-2 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 text-indigo-900 font-semibold">
+                  <span>Answer (a)(ii):</span>
+                  <span>$\\angle BAD \\approx 108^\\circ$ (cor. to 3 sig. fig.)</span>
+                </div>
+              `
+            },
+            {
+              badge: 'Step 4 • (b)',
+              shortLabel: 'Perp. $DE$',
+              title: 'Drop Perpendicular $DE \\perp AB$',
+              subtitle: 'Since $\\angle BAD$ is obtuse, $E$ lies on $BA$ produced. $DE = 70\\sin 71.77^\\circ \\approx 66.49\\text{ cm}$.',
+              cardTitle: 'Part (b): Perpendicular Distance $DE$ to $AB$',
+              cardTag: '3D Construction',
+              cardBody: `
+                <p>The intersection of plane $ABCD$ and the horizontal ground (plane $VAB$) is the line $AB$. Let $E$ be the foot of the perpendicular from $D$ to the line $AB$.</p>
+                <p>Because $\\angle BAD \\approx 108.23^\\circ &gt; 90^\\circ$ is obtuse, $E$ lies on <strong>$BA$ produced</strong>, with exterior angle:</p>
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                  $$\\angle DAE = 180^\\circ - \\angle BAD \\approx 180^\\circ - 108.2272^\\circ = 71.7728^\\circ$$
+                  $$DE = AD \\sin\\angle DAE = 70\\sin 71.7728^\\circ \\approx 66.4877\\text{ cm}$$
+                </div>
+              `
+            },
+            {
+              badge: 'Step 5 • (b)',
+              shortLabel: 'Height $DF$',
+              title: 'Find Vertical Height $DF$ via $\\angle DEF = 65^\\circ$',
+              subtitle: 'Looking along $AB$, right $\\triangle DEF$ reveals the dihedral angle $65^\\circ$ and $DF \\approx 60.26\\text{ cm}$.',
+              cardTitle: 'Part (b): Vertical Height $DF$ of $D$',
+              cardTag: 'Dihedral $65^\\circ$',
+              cardBody: `
+                <p>Let $F$ be the foot of the perpendicular from $D$ to the horizontal ground. Since $DE \\perp AB$ and $DF \\perp$ ground, we also have $FE \\perp AB$.</p>
+                <p>Hence the angle between plane $ABCD$ and the horizontal ground is $\\angle DEF = 65^\\circ$. In right-angled $\\triangle DEF$:</p>
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                  $$DF = DE \\sin\\angle DEF = 66.4877 \\sin 65^\\circ \\approx 60.2583\\text{ cm}$$
+                </div>
+              `
+            },
+            {
+              badge: 'Step 6 • (b)',
+              shortLabel: '$\\angle DVF$ Verdict',
+              title: 'Find $\\angle DVF$ and Check the Claim',
+              subtitle: 'In vertical right $\\triangle DVF$, $\\sin\\angle DVF = \\frac{DF}{VD} \\implies \\angle DVF \\approx 48.9^\\circ < 50^\\circ$ (Correct!).',
+              cardTitle: 'Part (b): Angle $\\angle DVF$ &amp; Final Conclusion',
+              cardTag: 'Verdict',
+              cardBody: `
+                <p>Since $F$ is the orthogonal projection of $D$ onto the horizontal ground and $V$ lies on the ground, the angle between $VD$ and the horizontal ground is $\\angle DVF$.</p>
+                <p>In right-angled $\\triangle DVF$, given $VD = 80\\text{ cm}$:</p>
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                  $$\\sin\\angle DVF = \\frac{DF}{VD} \\approx \\frac{60.2583}{80} \\approx 0.75323$$
+                  $$\\angle DVF \\approx 48.87^\\circ \\approx 48.9^\\circ \\quad (\\text{cor. to 3 sig. fig.})$$
+                </div>
+                <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-3 text-emerald-950">
+                  <div class="font-bold flex items-center gap-2 text-emerald-800">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>Conclusion: The student's claim is CORRECT.</span>
+                  </div>
+                  <p class="mt-1 text-xs sm:text-sm text-emerald-900">
+                    Since $\\angle DVF \\approx 48.9^\\circ &lt; 50^\\circ$, the angle between $VD$ and the horizontal ground is indeed less than $50^\\circ$.
+                  </p>
+                </div>
+              `
+            }
+          ]
+        },
+
+        zh: {
+          docTitle: '立體棱錐三角學 — 互動解題示範',
+          langBtn: 'English',
+          headerTitle: '第 17 題：立體棱錐三角學（<span class="math-inline">$VABCD$</span>）',
+          headerSubtitle: '互動立體幾何動畫及完整 LaTeX 步驟詳解',
+          prev: '上一步',
+          next: '下一步',
+          autoPlay: '自動播放',
+          pause: '暫停',
+          labelsOn: '標籤：開',
+          labelsOff: '標籤：關',
+          replayTitle: '重播此步驟動畫',
+          camBarLabel: '視角：',
+          camHint: '拖曳旋轉視角 &bull; 滾輪縮放',
+          camBtns: {
+            figure2: '圖 2 原視角',
+            planeABCD: '底面 $ABCD$',
+            sideDEF: '二面角 $\\triangle DEF$',
+            triDVF: '夾角 $\\triangle DVF$',
+            top: '俯視圖'
+          },
+          labTitle: '互動 3D 實驗室（探索 (b) 部）',
+          labReset: '重設為題目條件（$65^\\circ$）',
+          labTiltLabel: '平面 $ABCD$ 與地面夾角（$\\angle DEF$）',
+          labVposLabel: '在地面旋轉頂點 $V$（固定 $VD = 80\\text{ cm}$）',
+          labVposHint: '留意無論 $V$ 在圓周上哪個位置，$DF$ 與 $\\angle DVF$ 均<strong>保持不變</strong>！',
+          ref50Tex: '50^\\circ\\text{ 參考線}',
+          problemHtml: `
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">題目內容</span>
+              <span class="text-xs font-medium text-slate-500">總分：6 分</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              圖 2 中，棱錐 $VABCD$ 的底為四邊形 $ABCD$。該棱錐的面 $VAB$ 位於水平地面上。已知 $AB = 90\\text{ cm}$、$AD = 70\\text{ cm}$、$CD = 100\\text{ cm}$、$\\angle ADC = 55^\\circ$ 及 $\\angle BCD = 130^\\circ$。
+            </p>
+            <div class="mt-2.5 space-y-1.5 text-xs sm:text-sm text-slate-700 border-t border-slate-100 pt-2.5">
+              <div><strong>(a)</strong> 求 (i) $A$ 與 $C$ 之間的距離，及 (ii) $\\angle BAD$。<span class="text-slate-400 text-xs">（4 分）</span></div>
+              <div><strong>(b)</strong> 已知 $VD = 80\\text{ cm}$。某學生求得平面 $ABCD$ 與水平地面之間的夾角為 $65^\\circ$。該學生宣稱 $VD$ 與水平地面之間的夾角小於 $50^\\circ$。該宣稱是否正確？試解釋你的答案。<span class="text-slate-400 text-xs">（2 分）</span></div>
+            </div>
+          `,
+          summaryHtml: `
+            <div class="bg-white rounded-xl border border-slate-200 p-3 text-center shadow-sm">
+              <div class="text-[11px] font-semibold text-slate-500">(a)(i) 部答案</div>
+              <div class="text-sm sm:text-base font-bold text-cyan-700 mt-0.5">$AC \\approx 82.9\\text{ cm}$</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-3 text-center shadow-sm">
+              <div class="text-[11px] font-semibold text-slate-500">(a)(ii) 部答案</div>
+              <div class="text-sm sm:text-base font-bold text-indigo-700 mt-0.5">$\\angle BAD \\approx 108^\\circ$</div>
+            </div>
+            <div class="bg-white rounded-xl border border-emerald-200 bg-emerald-50/40 p-3 text-center shadow-sm">
+              <div class="text-[11px] font-semibold text-emerald-700">(b) 部結論</div>
+              <div class="text-sm sm:text-base font-bold text-emerald-700 mt-0.5">正確（$48.9^\\circ$）</div>
+            </div>
+          `,
+          steps: [
+            {
+              badge: '總覽',
+              shortLabel: '總覽',
+              title: '位於水平地面上的棱錐 $VABCD$',
+              subtitle: '面 $VAB$ 平放於水平地面，四邊形底面 $ABCD$ 向上傾斜。',
+              cardTitle: '題目分析與解題策略',
+              cardTag: '立體視圖',
+              cardBody: `
+                <p>首先，(a) 部的所有已知數據皆位於同一<strong>平面四邊形</strong> $ABCD$ 內。我們可藉對角線 $AC$ 將 $ABCD$ 分割為 $\\triangle ADC$ 與 $\\triangle ABC$ 兩個三角形來求解。</p>
+                <p>在 (b) 部，我們進入<strong>立體空間</strong>：平面 $ABCD$ 與水平地面（平面 $VAB$）的交線為直線 $AB$。從 $D$ 分別向直線 $AB$ 及水平地面作垂線，即可構成兩個直角三角形並求出 $VD$ 與水平地面的夾角。</p>
+              `
+            },
+            {
+              badge: '步驟 1 • (a)(i)',
+              shortLabel: '(a)(i) 求 $AC$',
+              title: '以餘弦公式求距離 $AC$',
+              subtitle: '在 $\\triangle ADC$ 中，$AD=70\\text{ cm}$，$CD=100\\text{ cm}$，$\\angle ADC=55^\\circ \\implies AC \\approx 82.9\\text{ cm}$。',
+              cardTitle: '(a)(i) 部：求 $A$ 與 $C$ 之間的距離',
+              cardTag: '餘弦公式',
+              cardBody: `
+                <p>考慮 $\\triangle ADC$，其中 $AD = 70\\text{ cm}$，$CD = 100\\text{ cm}$，且 $\\angle ADC = 55^\\circ$。由<strong>餘弦公式</strong>可得：</p>
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                  $$AC^2 = AD^2 + CD^2 - 2(AD)(CD)\\cos\\angle ADC$$
+                  $$AC = \\sqrt{70^2 + 100^2 - 2(70)(100)\\cos 55^\\circ}$$
+                  $$AC = \\sqrt{4900 + 10000 - 14000\\cos 55^\\circ}$$
+                  $$AC \\approx \\sqrt{6869.9299} \\approx 82.8850\\text{ cm}$$
+                </div>
+                <div class="flex items-center gap-2 bg-cyan-50 border border-cyan-200 rounded-xl px-3 py-2 text-cyan-900 font-semibold">
+                  <span>(a)(i) 答案：</span>
+                  <span>$AC \\approx 82.9\\text{ cm}$（準確至三位有效數字）</span>
+                </div>
+              `
+            },
+            {
+              badge: '步驟 2 • (a)(ii)',
+              shortLabel: '$\\angle ACD, \\angle ACB$',
+              title: '求 $\\angle ACD$ 及 $\\angle ACB$',
+              subtitle: '由正弦公式得 $\\angle ACD \\approx 43.77^\\circ$，故 $\\angle ACB = 130^\\circ - 43.77^\\circ \\approx 86.23^\\circ$。',
+              cardTitle: '(a)(ii) 部：求 $\\angle ACD$ 及 $\\angle ACB$',
+              cardTag: '正弦公式',
+              cardBody: `
+                <p>在 $\\triangle ADC$ 中，應用<strong>正弦公式</strong>求 $\\angle ACD$（因 $AD &lt; CD$，故 $\\angle ACD$ 必為銳角）：</p>
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                  $$\\frac{\\sin\\angle ACD}{AD} = \\frac{\\sin\\angle ADC}{AC}$$
+                  $$\\sin\\angle ACD = \\frac{70\\sin 55^\\circ}{82.8850} \\approx 0.69181$$
+                  $$\\angle ACD \\approx 43.7735^\\circ$$
+                </div>
+                <p>由於 $\\angle BCD = 130^\\circ$，相減即得 $\\angle ACB$：</p>
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                  $$\\angle ACB = \\angle BCD - \\angle ACD = 130^\\circ - 43.7735^\\circ \\approx 86.2265^\\circ$$
+                </div>
+              `
+            },
+            {
+              badge: '步驟 3 • (a)(ii)',
+              shortLabel: '求 $\\angle BAD$',
+              title: '求 $\\angle ABC$ 及 $\\angle BAD$',
+              subtitle: '在 $\\triangle ABC$ 中求得 $\\angle ABC \\approx 66.77^\\circ$，再由四邊形內角和得 $\\angle BAD \\approx 108.2^\\circ$。',
+              cardTitle: '(a)(ii) 部：求 $\\angle ABC$ 及 $\\angle BAD$',
+              cardTag: '四邊形內角和',
+              cardBody: `
+                <p>在 $\\triangle ABC$ 中，已知 $AB = 90\\text{ cm}$、$AC \\approx 82.8850\\text{ cm}$ 及 $\\angle ACB \\approx 86.2265^\\circ$。由<strong>正弦公式</strong>（因 $AC &lt; AB \\implies \\angle ABC$ 為銳角）：</p>
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                  $$\\frac{\\sin\\angle ABC}{AC} = \\frac{\\sin\\angle ACB}{AB}$$
+                  $$\\sin\\angle ABC = \\frac{82.8850 \\sin 86.2265^\\circ}{90} \\approx 0.91895$$
+                  $$\\angle ABC \\approx 66.7728^\\circ$$
+                </div>
+                <p>利用四邊形 $ABCD$ 的內角和（$360^\\circ$）：</p>
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                  $$\\angle BAD = 360^\\circ - \\angle ADC - \\angle BCD - \\angle ABC$$
+                  $$\\angle BAD = 360^\\circ - 55^\\circ - 130^\\circ - 66.7728^\\circ \\approx 108.2272^\\circ$$
+                </div>
+                <p class="text-xs text-slate-500">
+                  <em>驗算：</em>$\\angle CAD = 180^\\circ - 55^\\circ - 43.77^\\circ = 81.23^\\circ$ 且 $\\angle BAC = 180^\\circ - 86.23^\\circ - 66.77^\\circ = 27.00^\\circ$，兩者相加得 $\\angle BAD = 81.23^\\circ + 27.00^\\circ = 108.23^\\circ$。
+                </p>
+                <div class="flex items-center gap-2 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 text-indigo-900 font-semibold">
+                  <span>(a)(ii) 答案：</span>
+                  <span>$\\angle BAD \\approx 108^\\circ$（準確至三位有效數字）</span>
+                </div>
+              `
+            },
+            {
+              badge: '步驟 4 • (b)',
+              shortLabel: '垂線 $DE$',
+              title: '作垂線 $DE \\perp AB$',
+              subtitle: '因 $\\angle BAD$ 為鈍角，垂足 $E$ 位於 $BA$ 的延長線上，且 $DE = 70\\sin 71.77^\\circ \\approx 66.49\\text{ cm}$。',
+              cardTitle: '(b) 部：求 $D$ 至直線 $AB$ 的垂直距離 $DE$',
+              cardTag: '立體輔助線',
+              cardBody: `
+                <p>平面 $ABCD$ 與水平地面（平面 $VAB$）的交線為直線 $AB$。設 $E$ 為由 $D$ 至直線 $AB$ 的垂足。</p>
+                <p>由於 $\\angle BAD \\approx 108.23^\\circ &gt; 90^\\circ$ 為鈍角，垂足 $E$ 位於 <strong>$BA$ 的延長線上</strong>，其鄰補角為：</p>
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                  $$\\angle DAE = 180^\\circ - \\angle BAD \\approx 180^\\circ - 108.2272^\\circ = 71.7728^\\circ$$
+                  $$DE = AD \\sin\\angle DAE = 70\\sin 71.7728^\\circ \\approx 66.4877\\text{ cm}$$
+                </div>
+              `
+            },
+            {
+              badge: '步驟 5 • (b)',
+              shortLabel: '垂直高度 $DF$',
+              title: '藉二面角 $\\angle DEF = 65^\\circ$ 求高度 $DF$',
+              subtitle: '沿 $AB$ 方向觀察直角 $\\triangle DEF$，二面角為 $65^\\circ$，得 $DF \\approx 60.26\\text{ cm}$。',
+              cardTitle: '(b) 部：求頂點 $D$ 的垂直高度 $DF$',
+              cardTag: '二面角 $65^\\circ$',
+              cardBody: `
+                <p>設 $F$ 為由 $D$ 至水平地面的垂足。因 $DE \\perp AB$ 且 $DF \\perp$ 水平地面，故同時有 $FE \\perp AB$。</p>
+                <p>因此，平面 $ABCD$ 與水平地面之間的夾角即為 $\\angle DEF = 65^\\circ$。在直角 $\\triangle DEF$ 中：</p>
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                  $$DF = DE \\sin\\angle DEF = 66.4877 \\sin 65^\\circ \\approx 60.2583\\text{ cm}$$
+                </div>
+              `
+            },
+            {
+              badge: '步驟 6 • (b)',
+              shortLabel: '$\\angle DVF$ 結論',
+              title: '求 $\\angle DVF$ 並驗證宣稱',
+              subtitle: '在鉛垂直角 $\\triangle DVF$ 中，$\\sin\\angle DVF = \\frac{DF}{VD} \\implies \\angle DVF \\approx 48.9^\\circ < 50^\\circ$（宣稱正確！）。',
+              cardTitle: '(b) 部：求夾角 $\\angle DVF$ 及最終結論',
+              cardTag: '最終結論',
+              cardBody: `
+                <p>由於 $F$ 是 $D$ 在水平地面上的正交投影，且 $V$ 位於水平地面上，因此 $VD$ 與水平地面之間的夾角即為 $\\angle DVF$。</p>
+                <p>在直角 $\\triangle DVF$ 中，已知 $VD = 80\\text{ cm}$：</p>
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                  $$\\sin\\angle DVF = \\frac{DF}{VD} \\approx \\frac{60.2583}{80} \\approx 0.75323$$
+                  $$\\angle DVF \\approx 48.87^\\circ \\approx 48.9^\\circ \\quad (\\text{準確至三位有效數字})$$
+                </div>
+                <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-3 text-emerald-950">
+                  <div class="font-bold flex items-center gap-2 text-emerald-800">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>結論：該學生的宣稱正確。</span>
+                  </div>
+                  <p class="mt-1 text-xs sm:text-sm text-emerald-900">
+                    由於 $\\angle DVF \\approx 48.9^\\circ &lt; 50^\\circ$，$VD$ 與水平地面之間的夾角確實小於 $50^\\circ$。
+                  </p>
+                </div>
+              `
+            }
+          ]
+        }
+      };
 
       const CAMERA_PRESETS = {
         figure2:   { theta: -0.18, phi: 1.18, radius: 19.5, target: [0.3, 2.2, 0.0] },
@@ -696,14 +1055,14 @@
 
       // Spherical orbit state (current vs smooth target)
       const orbit = {
-        theta: STEPS[0].cam.theta,
-        phi: STEPS[0].cam.phi,
-        radius: STEPS[0].cam.radius,
-        target: new THREE.Vector3(...STEPS[0].cam.target),
-        goalTheta: STEPS[0].cam.theta,
-        goalPhi: STEPS[0].cam.phi,
-        goalRadius: STEPS[0].cam.radius,
-        goalTarget: new THREE.Vector3(...STEPS[0].cam.target),
+        theta: STEP_CAMS[0].theta,
+        phi: STEP_CAMS[0].phi,
+        radius: STEP_CAMS[0].radius,
+        target: new THREE.Vector3(...STEP_CAMS[0].target),
+        goalTheta: STEP_CAMS[0].theta,
+        goalPhi: STEP_CAMS[0].phi,
+        goalRadius: STEP_CAMS[0].radius,
+        goalTarget: new THREE.Vector3(...STEP_CAMS[0].target),
         isDragging: false,
         lastX: 0,
         lastY: 0,
@@ -1085,12 +1444,13 @@
 
           const dvfStr = pts.angleDVF.toFixed(1);
           const isLess = pts.angleDVF < 50;
+          const dict = I18N[state.lang];
           labels.push(
             { pos: pts.F.clone().add(new THREE.Vector3(0.45, -0.35, -0.35)), tex: 'F', cls: 'vertex-badge aux' },
             { pos: midPoint(pts.V, pts.D, new THREE.Vector3(-0.85, 0.35, 0)), tex: 'VD = 80\\text{ cm}', cls: 'measure-badge highlight-emerald' },
             { pos: midPoint(pts.D, pts.F, new THREE.Vector3(1.1, 0.0, 0)), tex: `DF \\approx ${pts.DF_len.toFixed(2)}\\text{ cm}`, cls: 'measure-badge highlight-rose' },
             { pos: angleLabelPos(pts.V, pts.D, pts.F, 2.75), tex: `\\angle DVF \\approx ${dvfStr}^\\circ`, cls: isLess ? 'measure-badge highlight-emerald' : 'measure-badge highlight-rose' },
-            { pos: refEnd.clone().add(new THREE.Vector3(0, 0.35, 0)), tex: '50^\\circ\\text{ ref.}', cls: 'measure-badge highlight-rose' }
+            { pos: refEnd.clone().add(new THREE.Vector3(0, 0.35, 0)), tex: dict.ref50Tex, cls: 'measure-badge highlight-rose' }
           );
         }
 
@@ -1324,13 +1684,13 @@
       }
 
       function goToStep(index, scrollCard = false) {
-        const clamped = Math.max(0, Math.min(STEPS.length - 1, index));
+        const clamped = Math.max(0, Math.min(STEP_CAMS.length - 1, index));
         state.currentStep = clamped;
         state.stepAnimT = 0; // Trigger draw-in animation
         state.playTimer = 0;
 
-        const info = STEPS[clamped];
-        setCameraGoal(info.cam);
+        const info = I18N[state.lang].steps[clamped];
+        setCameraGoal(STEP_CAMS[clamped]);
 
         // Update stage banner
         const badgeEl = document.getElementById('stage-step-badge');
@@ -1370,8 +1730,8 @@
         // Update Prev/Next button disabled states
         document.getElementById('btn-prev').disabled = clamped === 0;
         document.getElementById('btn-prev').classList.toggle('opacity-40', clamped === 0);
-        document.getElementById('btn-next').disabled = clamped === STEPS.length - 1;
-        document.getElementById('btn-next').classList.toggle('opacity-40', clamped === STEPS.length - 1);
+        document.getElementById('btn-next').disabled = clamped === STEP_CAMS.length - 1;
+        document.getElementById('btn-next').classList.toggle('opacity-40', clamped === STEP_CAMS.length - 1);
 
         rebuildDynamicGeometry(0.01);
       }
@@ -1381,20 +1741,137 @@
         const iconPlay = document.getElementById('icon-play');
         const iconPause = document.getElementById('icon-pause');
         const label = document.getElementById('play-label');
+        const dict = I18N[state.lang];
 
         if (state.isPlaying) {
-          if (state.currentStep === STEPS.length - 1) {
+          if (state.currentStep === STEP_CAMS.length - 1) {
             goToStep(0, true);
           }
           iconPlay.classList.add('hidden');
           iconPause.classList.remove('hidden');
-          label.textContent = 'Pause';
+          label.textContent = dict.pause;
           state.playTimer = 0;
         } else {
           iconPlay.classList.remove('hidden');
           iconPause.classList.add('hidden');
-          label.textContent = 'Auto Play';
+          label.textContent = dict.autoPlay;
         }
+      }
+
+      // --------------------------------------------------------------------------
+      // 7B. BILINGUAL SWITCHING ENGINE (ENGLISH <-> TRADITIONAL CHINESE)
+      // --------------------------------------------------------------------------
+      function rebuildStepPills() {
+        const pillsContainer = document.getElementById('step-pills');
+        pillsContainer.innerHTML = '';
+        const steps = I18N[state.lang].steps;
+
+        steps.forEach((s, idx) => {
+          const btn = document.createElement('button');
+          if (idx === state.currentStep) {
+            btn.className = 'step-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition cursor-pointer';
+          } else if (idx < state.currentStep) {
+            btn.className = 'step-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/80 transition cursor-pointer';
+          } else {
+            btn.className = 'step-pill px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer';
+          }
+          btn.innerHTML = `${idx}. ${s.shortLabel}`;
+          btn.addEventListener('click', () => {
+            if (state.isPlaying) toggleAutoPlay();
+            goToStep(idx, true);
+          });
+          pillsContainer.appendChild(btn);
+          renderMathInElementSafe(btn);
+        });
+      }
+
+      function applyLanguage(lang) {
+        state.lang = lang;
+        const dict = I18N[lang];
+
+        document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+        document.title = dict.docTitle;
+
+        // Header & Playback Controls
+        const headerTitle = document.getElementById('header-title');
+        headerTitle.innerHTML = dict.headerTitle;
+        renderMathInElementSafe(headerTitle);
+
+        document.getElementById('header-subtitle').innerHTML = dict.headerSubtitle;
+        document.getElementById('lang-label').textContent = dict.langBtn;
+        document.getElementById('prev-label').textContent = dict.prev;
+        document.getElementById('next-label').textContent = dict.next;
+        document.getElementById('play-label').textContent = state.isPlaying ? dict.pause : dict.autoPlay;
+
+        // Stage Overlay Buttons & Camera Bar
+        document.getElementById('btn-replay-step').title = dict.replayTitle;
+        document.getElementById('btn-toggle-labels').textContent = state.showLabels ? dict.labelsOn : dict.labelsOff;
+        document.getElementById('cam-bar-label').textContent = dict.camBarLabel;
+        document.getElementById('cam-hint').innerHTML = dict.camHint;
+
+        document.querySelectorAll('.cam-btn').forEach((btn) => {
+          const key = btn.getAttribute('data-cam');
+          if (dict.camBtns[key]) {
+            btn.innerHTML = dict.camBtns[key];
+            renderMathInElementSafe(btn);
+          }
+        });
+
+        // Interactive 3D Lab Card
+        document.getElementById('lab-title').textContent = dict.labTitle;
+        const resetLabBtn = document.getElementById('btn-reset-lab');
+        resetLabBtn.innerHTML = dict.labReset;
+        renderMathInElementSafe(resetLabBtn);
+
+        const labTiltEl = document.getElementById('lab-tilt-label');
+        labTiltEl.innerHTML = dict.labTiltLabel;
+        renderMathInElementSafe(labTiltEl);
+
+        const labVposEl = document.getElementById('lab-vpos-label');
+        labVposEl.innerHTML = dict.labVposLabel;
+        renderMathInElementSafe(labVposEl);
+
+        const labVposHint = document.getElementById('lab-vpos-hint');
+        labVposHint.innerHTML = dict.labVposHint;
+        renderMathInElementSafe(labVposHint);
+
+        // Problem Statement & Summary Strip
+        const problemCard = document.getElementById('problem-card');
+        problemCard.innerHTML = dict.problemHtml;
+        renderMathInElementSafe(problemCard);
+
+        const summaryStrip = document.getElementById('summary-strip');
+        summaryStrip.innerHTML = dict.summaryHtml;
+        renderMathInElementSafe(summaryStrip);
+
+        // Update all Step Cards while preserving active highlight
+        document.querySelectorAll('.step-card').forEach((card) => {
+          const idx = Number(card.getAttribute('data-step'));
+          const stepInfo = dict.steps[idx];
+          if (!stepInfo) return;
+          const h3 = card.querySelector('h3');
+          const tagSpan = card.querySelector('div.flex.items-center.justify-between > span');
+          const bodyDiv = card.children[1];
+          if (h3) h3.innerHTML = stepInfo.cardTitle;
+          if (tagSpan) tagSpan.innerHTML = stepInfo.cardTag;
+          if (bodyDiv) bodyDiv.innerHTML = stepInfo.cardBody;
+          renderMathInElementSafe(card);
+        });
+
+        // Update Step Pills & Active Stage Banner without resetting animation
+        rebuildStepPills();
+        const activeInfo = dict.steps[state.currentStep];
+        const badgeEl = document.getElementById('stage-step-badge');
+        const titleEl = document.getElementById('stage-step-title');
+        const subEl = document.getElementById('stage-step-subtitle');
+        badgeEl.textContent = activeInfo.badge;
+        titleEl.innerHTML = activeInfo.title;
+        subEl.innerHTML = activeInfo.subtitle;
+        renderMathInElementSafe(titleEl);
+        renderMathInElementSafe(subEl);
+
+        // Refresh 3D labels (e.g., 50° ref. -> 50° 參考線)
+        rebuildDynamicGeometry(state.stepAnimT);
       }
 
       // --------------------------------------------------------------------------
@@ -1431,17 +1908,11 @@
         renderMathInElementSafe(document.body);
 
         // Build Step Pills
-        const pillsContainer = document.getElementById('step-pills');
-        STEPS.forEach((s, idx) => {
-          const btn = document.createElement('button');
-          btn.className = 'step-pill px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer';
-          btn.innerHTML = `${idx}. ${s.shortLabel}`;
-          btn.addEventListener('click', () => {
-            if (state.isPlaying) toggleAutoPlay();
-            goToStep(idx, true);
-          });
-          pillsContainer.appendChild(btn);
-          renderMathInElementSafe(btn);
+        rebuildStepPills();
+
+        // Language Toggle Button (English <-> Traditional Chinese)
+        document.getElementById('btn-lang-toggle').addEventListener('click', () => {
+          applyLanguage(state.lang === 'en' ? 'zh' : 'en');
         });
 
         // Clickable Step Cards
@@ -1467,14 +1938,15 @@
         // Replay step animation
         document.getElementById('btn-replay-step').addEventListener('click', () => {
           state.stepAnimT = 0;
-          setCameraGoal(STEPS[state.currentStep].cam);
+          setCameraGoal(STEP_CAMS[state.currentStep]);
         });
 
         // Toggle 3D Labels
         const toggleLabelsBtn = document.getElementById('btn-toggle-labels');
         toggleLabelsBtn.addEventListener('click', () => {
           state.showLabels = !state.showLabels;
-          toggleLabelsBtn.textContent = state.showLabels ? 'Labels: On' : 'Labels: Off';
+          const dict = I18N[state.lang];
+          toggleLabelsBtn.textContent = state.showLabels ? dict.labelsOn : dict.labelsOff;
           rebuildDynamicGeometry(state.stepAnimT);
         });
 
@@ -1577,7 +2049,7 @@
           state.playTimer += dt;
           if (state.playTimer >= 4.5) {
             state.playTimer = 0;
-            if (state.currentStep < STEPS.length - 1) {
+            if (state.currentStep < STEP_CAMS.length - 1) {
               goToStep(state.currentStep + 1, true);
             } else {
               toggleAutoPlay();
