@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Pyramid Trigonometry — Interactive Solution</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for crisp LaTeX rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Three.js r128 for 3D Geometry & Animation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Custom subtle scrollbars for the solution panel */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* 3D projected label badges */
+    .label-3d {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+      transition: opacity 0.25s ease;
+      z-index: 10;
+    }
+
+    .vertex-badge {
+      background: rgba(15, 23, 42, 0.88);
+      color: #f8fafc;
+      border: 1.5px solid rgba(148, 163, 184, 0.55);
+      border-radius: 9999px;
+      padding: 2px 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(4px);
+    }
+
+    .vertex-badge.aux {
+      background: rgba(217, 119, 6, 0.92);
+      border-color: #fde68a;
+      color: #ffffff;
+    }
+
+    .measure-badge {
+      background: rgba(30, 41, 59, 0.86);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 8px;
+      padding: 2px 7px;
+      font-size: 0.76rem;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(4px);
+    }
+
+    .measure-badge.highlight-cyan {
+      background: rgba(8, 145, 178, 0.92);
+      border-color: #67e8f9;
+      color: #ffffff;
+    }
+
+    .measure-badge.highlight-amber {
+      background: rgba(217, 119, 6, 0.92);
+      border-color: #fcd34d;
+      color: #ffffff;
+    }
+
+    .measure-badge.highlight-emerald {
+      background: rgba(5, 150, 105, 0.94);
+      border-color: #6ee7b7;
+      color: #ffffff;
+    }
+
+    .measure-badge.highlight-rose {
+      background: rgba(225, 29, 72, 0.92);
+      border-color: #fda4af;
+      color: #ffffff;
+    }
+
+    .measure-badge.highlight-violet {
+      background: rgba(124, 58, 237, 0.92);
+      border-color: #c4b5fd;
+      color: #ffffff;
+    }
+
+    /* KaTeX display math spacing */
+    .katex-display {
+      margin: 0.55rem 0 !important;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 2px 0;
+    }
+
+    /* Step card active pulse border */
+    .step-card {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .step-card.active {
+      border-color: #4f46e5;
+      box-shadow: 0 8px 24px -6px rgba(79, 70, 229, 0.2);
+      background-color: #ffffff;
+    }
+
+    /* Custom range slider styling */
+    input[type="range"] {
+      accent-color: #6366f1;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 flex items-center justify-center text-white shadow-md shrink-0">
+          <!-- Pyramid SVG Icon -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3L2 19h20L12 3z" />
+            <path d="M12 3v16" />
+            <path d="M2 19l10-4 10 4" stroke-dasharray="2 2" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+            Question 17: 3D Pyramid Trigonometry (<span class="math-inline">$VABCD$</span>)
+          </h1>
+          <p class="text-xs text-slate-500">
+            Interactive 3D Geometric Walkthrough &amp; Complete LaTeX Solution
+          </p>
+        </div>
+      </div>
+
+      <!-- Playback Controls -->
+      <div class="flex items-center gap-2">
+        <button id="btn-prev" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer" title="Previous Step">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <span class="hidden sm:inline">Prev</span>
+        </button>
+
+        <button id="btn-play" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5 cursor-pointer" title="Auto-play walkthrough">
+          <svg id="icon-play" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          <span id="play-label">Auto Play</span>
+        </button>
+
+        <button id="btn-next" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer" title="Next Step">
+          <span class="hidden sm:inline">Next</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step Progress Bar -->
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 pb-2.5 overflow-x-auto">
+      <div id="step-pills" class="flex items-center gap-1.5 min-w-max">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace: 3D Interactive Stage + Step-by-Step LaTeX Panel -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
+
+    <!-- LEFT COLUMN: 3D Interactive Viewport + Sandbox Controls -->
+    <section class="lg:col-span-7 flex flex-col gap-3.5 lg:sticky lg:top-[118px]">
+
+      <!-- 3D Viewport Card -->
+      <div class="relative rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 shadow-xl">
+        <!-- Floating Step Banner -->
+        <div class="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
+          <div class="bg-slate-950/80 backdrop-blur-md border border-slate-700/70 rounded-xl px-3.5 py-2 text-white shadow-lg max-w-md pointer-events-auto">
+            <div class="flex items-center gap-2">
+              <span id="stage-step-badge" class="px-2 py-0.5 rounded-md bg-indigo-500/25 border border-indigo-400/40 text-indigo-300 text-[11px] font-bold uppercase tracking-wider">Overview</span>
+              <h2 id="stage-step-title" class="text-xs sm:text-sm font-bold text-slate-100">Pyramid $VABCD$ on Horizontal Ground</h2>
+            </div>
+            <p id="stage-step-subtitle" class="text-[11px] sm:text-xs text-slate-300 mt-0.5 leading-snug">
+              Drag to orbit, scroll/pinch to zoom. Click any step to animate the proof.
+            </p>
+          </div>
+
+          <!-- Toggle Labels & Replay -->
+          <div class="flex items-center gap-1.5 pointer-events-auto">
+            <button id="btn-replay-step" class="p-2 rounded-xl bg-slate-950/80 hover:bg-slate-800 text-slate-200 border border-slate-700/70 backdrop-blur-md transition cursor-pointer" title="Replay step animation">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            </button>
+            <button id="btn-toggle-labels" class="px-2.5 py-2 rounded-xl bg-slate-950/80 hover:bg-slate-800 text-slate-200 border border-slate-700/70 backdrop-blur-md text-xs font-medium transition cursor-pointer" title="Toggle 3D Labels">
+              Labels: On
+            </button>
+          </div>
+        </div>
+
+        <!-- Three.js Canvas Container -->
+        <div id="canvas-container" class="relative w-full h-[380px] sm:h-[460px] lg:h-[520px] cursor-grab active:cursor-grabbing touch-none">
+          <canvas id="three-canvas" class="block w-full h-full"></canvas>
+          <!-- Projected HTML/KaTeX Labels Layer -->
+          <div id="labels-layer" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+        </div>
+
+        <!-- Bottom Camera Presets Overlay Bar -->
+        <div class="bg-slate-950/90 border-t border-slate-800 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1">Camera:</span>
+            <button data-cam="figure2" class="cam-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white text-xs font-medium transition cursor-pointer">Figure 2</button>
+            <button data-cam="planeABCD" class="cam-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white text-xs font-medium transition cursor-pointer">Base $ABCD$</button>
+            <button data-cam="sideDEF" class="cam-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white text-xs font-medium transition cursor-pointer">Dihedral $\triangle DEF$</button>
+            <button data-cam="triDVF" class="cam-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white text-xs font-medium transition cursor-pointer">Elevation $\triangle DVF$</button>
+            <button data-cam="top" class="cam-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white text-xs font-medium transition cursor-pointer">Top View</button>
+          </div>
+          <div class="text-[11px] text-slate-400 hidden sm:block">
+            Drag to rotate &bull; Scroll to zoom
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Exploration Lab (Live Geometry Sliders) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <h3 class="text-xs sm:text-sm font-bold text-slate-800">Interactive 3D Lab (Explore Part b)</h3>
+          </div>
+          <button id="btn-reset-lab" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
+            Reset to Given ($65^\circ$)
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Slider 1: Dihedral Angle -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-semibold text-slate-700">Inclination of plane $ABCD$ ($\angle DEF$)</span>
+              <span id="readout-tilt" class="font-bold text-indigo-600">$65.0^\circ$</span>
+            </div>
+            <input id="slider-tilt" type="range" min="25" max="85" step="0.5" value="65" class="w-full cursor-pointer" />
+            <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+              <span>$25^\circ$</span>
+              <span id="readout-dvf-live" class="font-semibold text-emerald-700">$\angle DVF = 48.9^\circ &lt; 50^\circ$</span>
+              <span>$85^\circ$</span>
+            </div>
+          </div>
+
+          <!-- Slider 2: Rotate V around F keeping VD = 80 cm -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-semibold text-slate-700">Orbit $V$ on ground ($VD = 80\text{ cm}$ fixed)</span>
+              <span id="readout-vpos" class="font-bold text-cyan-600">$165^\circ$</span>
+            </div>
+            <input id="slider-vpos" type="range" min="115" max="245" step="1" value="165" class="w-full cursor-pointer" />
+            <div class="text-[11px] text-slate-500 mt-1">
+              Notice $DF$ &amp; $\angle DVF$ stay <strong>invariant</strong> wherever $V$ lies on the circle!
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN: Problem Statement & Clear Step-by-Step LaTeX Solution -->
+    <section class="lg:col-span-5 flex flex-col gap-3.5">
+
+      <!-- Problem Statement Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">Problem Statement</span>
+          <span class="text-xs font-medium text-slate-500">Total: 6 marks</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          In Figure 2, the base of the pyramid $VABCD$ is the quadrilateral $ABCD$. The face $VAB$ of the pyramid lies on the horizontal ground. It is given that $AB = 90\text{ cm}$, $AD = 70\text{ cm}$, $CD = 100\text{ cm}$, $\angle ADC = 55^\circ$ and $\angle BCD = 130^\circ$.
+        </p>
+        <div class="mt-2.5 space-y-1.5 text-xs sm:text-sm text-slate-700 border-t border-slate-100 pt-2.5">
+          <div><strong>(a)</strong> Find (i) the distance between $A$ and $C$, and (ii) $\angle BAD$. <span class="text-slate-400 text-xs">(4 marks)</span></div>
+          <div><strong>(b)</strong> It is given that $VD = 80\text{ cm}$. A student finds that the angle between the plane $ABCD$ and the horizontal ground is $65^\circ$. The student claims that the angle between $VD$ and the horizontal ground is less than $50^\circ$. Is the claim correct? Explain your answer. <span class="text-slate-400 text-xs">(2 marks)</span></div>
+        </div>
+      </div>
+
+      <!-- Summary Answers Quick Strip -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-white rounded-xl border border-slate-200 p-3 text-center shadow-sm">
+          <div class="text-[11px] font-semibold text-slate-500 uppercase">Part (a)(i)</div>
+          <div class="text-sm sm:text-base font-bold text-cyan-700 mt-0.5">$AC \approx 82.9\text{ cm}$</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-3 text-center shadow-sm">
+          <div class="text-[11px] font-semibold text-slate-500 uppercase">Part (a)(ii)</div>
+          <div class="text-sm sm:text-base font-bold text-indigo-700 mt-0.5">$\angle BAD \approx 108^\circ$</div>
+        </div>
+        <div class="bg-white rounded-xl border border-emerald-200 bg-emerald-50/40 p-3 text-center shadow-sm">
+          <div class="text-[11px] font-semibold text-emerald-700 uppercase">Part (b)</div>
+          <div class="text-sm sm:text-base font-bold text-emerald-700 mt-0.5">Correct ($48.9^\circ$)</div>
+        </div>
+      </div>
+
+      <!-- Interactive Step-by-Step Solution Cards -->
+      <div id="steps-container" class="flex flex-col gap-3">
+
+        <!-- STEP 0: Overview -->
+        <article data-step="0" class="step-card cursor-pointer rounded-2xl border-2 border-slate-200 bg-white/80 hover:bg-white p-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center shrink-0">0</span>
+              <h3 class="text-sm font-bold text-slate-900">Setup &amp; Geometric Strategy</h3>
+            </div>
+            <span class="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">View 3D</span>
+          </div>
+          <div class="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed space-y-2">
+            <p>
+              First, notice that all measurements in part (a) lie purely inside the <strong>planar quadrilateral</strong> $ABCD$. We split $ABCD$ into two triangles, $\triangle ADC$ and $\triangle ABC$, using diagonal $AC$.
+            </p>
+            <p>
+              In part (b), we move into <strong>3D space</strong>: the line of intersection between plane $ABCD$ and the horizontal ground (plane $VAB$) is the line $AB$. Dropping perpendiculars from $D$ to $AB$ and to the ground gives two right-angled triangles that yield the elevation angle of $VD$.
+            </p>
+          </div>
+        </article>
+
+        <!-- STEP 1: Part (a)(i) -->
+        <article data-step="1" class="step-card cursor-pointer rounded-2xl border-2 border-slate-200 bg-white/80 hover:bg-white p-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-cyan-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+              <h3 class="text-sm font-bold text-slate-900">Part (a)(i): Find the distance $AC$</h3>
+            </div>
+            <span class="text-[11px] font-semibold text-cyan-700 bg-cyan-50 px-2 py-0.5 rounded-md">Cosine Rule</span>
+          </div>
+          <div class="mt-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
+            <p>Consider $\triangle ADC$, where $AD = 70\text{ cm}$, $CD = 100\text{ cm}$, and $\angle ADC = 55^\circ$. By the <strong>cosine formula</strong>:</p>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+              $$AC^2 = AD^2 + CD^2 - 2(AD)(CD)\cos\angle ADC$$
+              $$AC = \sqrt{70^2 + 100^2 - 2(70)(100)\cos 55^\circ}$$
+              $$AC = \sqrt{4900 + 10000 - 14000\cos 55^\circ}$$
+              $$AC \approx \sqrt{6869.9299} \approx 82.8850\text{ cm}$$
+            </div>
+            <div class="flex items-center gap-2 bg-cyan-50 border border-cyan-200 rounded-xl px-3 py-2 text-cyan-900 font-semibold">
+              <span>Answer (a)(i):</span>
+              <span>$AC \approx 82.9\text{ cm}$ (cor. to 3 sig. fig.)</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- STEP 2: Part (a)(ii) - Find angle ACD and ACB -->
+        <article data-step="2" class="step-card cursor-pointer rounded-2xl border-2 border-slate-200 bg-white/80 hover:bg-white p-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-violet-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+              <h3 class="text-sm font-bold text-slate-900">Part (a)(ii): Find $\angle ACD$ and $\angle ACB$</h3>
+            </div>
+            <span class="text-[11px] font-semibold text-violet-700 bg-violet-50 px-2 py-0.5 rounded-md">Sine Rule</span>
+          </div>
+          <div class="mt-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
+            <p>In $\triangle ADC$, apply the <strong>sine formula</strong> to find $\angle ACD$ (since $AD &lt; CD$, $\angle ACD$ must be acute):</p>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+              $$\frac{\sin\angle ACD}{AD} = \frac{\sin\angle ADC}{AC}$$
+              $$\sin\angle ACD = \frac{70\sin 55^\circ}{82.8850} \approx 0.69181$$
+              $$\angle ACD \approx 43.7735^\circ$$
+            </div>
+            <p>Since $\angle BCD = 130^\circ$, subtract $\angle ACD$ to obtain $\angle ACB$:</p>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+              $$\angle ACB = \angle BCD - \angle ACD = 130^\circ - 43.7735^\circ \approx 86.2265^\circ$$
+            </div>
+          </div>
+        </article>
+
+        <!-- STEP 3: Part (a)(ii) - Find angle ABC and BAD -->
+        <article data-step="3" class="step-card cursor-pointer rounded-2xl border-2 border-slate-200 bg-white/80 hover:bg-white p-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+              <h3 class="text-sm font-bold text-slate-900">Part (a)(ii): Find $\angle ABC$ and $\angle BAD$</h3>
+            </div>
+            <span class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">Polygon Sum</span>
+          </div>
+          <div class="mt-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
+            <p>In $\triangle ABC$, we have $AB = 90\text{ cm}$, $AC \approx 82.8850\text{ cm}$, and $\angle ACB \approx 86.2265^\circ$. By the <strong>sine formula</strong> (note $AC &lt; AB \implies \angle ABC$ is acute):</p>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+              $$\frac{\sin\angle ABC}{AC} = \frac{\sin\angle ACB}{AB}$$
+              $$\sin\angle ABC = \frac{82.8850 \sin 86.2265^\circ}{90} \approx 0.91895$$
+              $$\angle ABC \approx 66.7728^\circ$$
+            </div>
+            <p>Using the angle sum of quadrilateral $ABCD$ ($360^\circ$):</p>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+              $$\angle BAD = 360^\circ - \angle ADC - \angle BCD - \angle ABC$$
+              $$\angle BAD = 360^\circ - 55^\circ - 130^\circ - 66.7728^\circ \approx 108.2272^\circ$$
+            </div>
+            <p class="text-xs text-slate-500">
+              <em>Check:</em> $\angle CAD = 180^\circ - 55^\circ - 43.77^\circ = 81.23^\circ$ and $\angle BAC = 180^\circ - 86.23^\circ - 66.77^\circ = 27.00^\circ$, giving $\angle BAD = 81.23^\circ + 27.00^\circ = 108.23^\circ$.
+            </p>
+            <div class="flex items-center gap-2 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 text-indigo-900 font-semibold">
+              <span>Answer (a)(ii):</span>
+              <span>$\angle BAD \approx 108^\circ$ (cor. to 3 sig. fig.)</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- STEP 4: Part (b) - Construct DE perpendicular to AB -->
+        <article data-step="4" class="step-card cursor-pointer rounded-2xl border-2 border-slate-200 bg-white/80 hover:bg-white p-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-amber-600 text-white text-xs font-bold flex items-center justify-center shrink-0">4</span>
+              <h3 class="text-sm font-bold text-slate-900">Part (b): Perpendicular Distance $DE$ to $AB$</h3>
+            </div>
+            <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">3D Construction</span>
+          </div>
+          <div class="mt-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
+            <p>
+              The intersection of plane $ABCD$ and the horizontal ground (plane $VAB$) is the line $AB$. Let $E$ be the foot of the perpendicular from $D$ to the line $AB$.
+            </p>
+            <p>
+              Because $\angle BAD \approx 108.23^\circ &gt; 90^\circ$ is obtuse, $E$ lies on <strong>$BA$ produced</strong>, with exterior angle:
+            </p>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+              $$\angle DAE = 180^\circ - \angle BAD \approx 180^\circ - 108.2272^\circ = 71.7728^\circ$$
+              $$DE = AD \sin\angle DAE = 70\sin 71.7728^\circ \approx 66.4877\text{ cm}$$
+            </div>
+          </div>
+        </article>
+
+        <!-- STEP 5: Part (b) - Height DF via Dihedral Angle -->
+        <article data-step="5" class="step-card cursor-pointer rounded-2xl border-2 border-slate-200 bg-white/80 hover:bg-white p-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-rose-600 text-white text-xs font-bold flex items-center justify-center shrink-0">5</span>
+              <h3 class="text-sm font-bold text-slate-900">Part (b): Vertical Height $DF$ of $D$</h3>
+            </div>
+            <span class="text-[11px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md">Dihedral $65^\circ$</span>
+          </div>
+          <div class="mt-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
+            <p>
+              Let $F$ be the foot of the perpendicular from $D$ to the horizontal ground. Since $DE \perp AB$ and $DF \perp$ ground, we also have $FE \perp AB$.
+            </p>
+            <p>
+              Hence the angle between plane $ABCD$ and the horizontal ground is $\angle DEF = 65^\circ$. In right-angled $\triangle DEF$:
+            </p>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+              $$DF = DE \sin\angle DEF = 66.4877 \sin 65^\circ \approx 60.2583\text{ cm}$$
+            </div>
+          </div>
+        </article>
+
+        <!-- STEP 6: Part (b) - Elevation Angle DVF & Verdict -->
+        <article data-step="6" class="step-card cursor-pointer rounded-2xl border-2 border-slate-200 bg-white/80 hover:bg-white p-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">6</span>
+              <h3 class="text-sm font-bold text-slate-900">Part (b): Angle $\angle DVF$ &amp; Final Conclusion</h3>
+            </div>
+            <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Verdict</span>
+          </div>
+          <div class="mt-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
+            <p>
+              Since $F$ is the orthogonal projection of $D$ onto the horizontal ground and $V$ lies on the ground, the angle between $VD$ and the horizontal ground is $\angle DVF$.
+            </p>
+            <p>
+              In right-angled $\triangle DVF$, given $VD = 80\text{ cm}$:
+            </p>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+              $$\sin\angle DVF = \frac{DF}{VD} \approx \frac{60.2583}{80} \approx 0.75323$$
+              $$\angle DVF \approx 48.87^\circ \approx 48.9^\circ \quad (\text{cor. to 3 sig. fig.})$$
+            </div>
+            <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-3 text-emerald-950">
+              <div class="font-bold flex items-center gap-2 text-emerald-800">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>Conclusion: The student's claim is CORRECT.</span>
+              </div>
+              <p class="mt-1 text-xs sm:text-sm text-emerald-900">
+                Since $\angle DVF \approx 48.9^\circ &lt; 50^\circ$, the angle between $VD$ and the horizontal ground is indeed less than $50^\circ$.
+              </p>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * INTERACTIVE 3D PYRAMID SOLVER & ANIMATION ENGINE
+     * ============================================================================
+     * Computes exact 3D coordinates for Pyramid VABCD, renders interactive Three.js
+     * geometry with smooth step-by-step animated constructions, camera transitions,
+     * and KaTeX-formatted 3D floating labels.
+     */
+    (function () {
+      'use strict';
+
+      const DEG = Math.PI / 180;
+      const RAD = 180 / Math.PI;
+
+      // --------------------------------------------------------------------------
+      // 1. EXACT MATHEMATICAL MODEL OF QUAD ABCD & PYRAMID VABCD
+      // --------------------------------------------------------------------------
+      const GIVEN = {
+        AB: 90,
+        AD: 70,
+        CD: 100,
+        VD: 80,
+        angleADC: 55,
+        angleBCD: 130
+      };
+
+      // Solve planar quadrilateral ABCD once (exact to machine precision)
+      const AC = Math.sqrt(
+        GIVEN.AD * GIVEN.AD +
+        GIVEN.CD * GIVEN.CD -
+        2 * GIVEN.AD * GIVEN.CD * Math.cos(GIVEN.angleADC * DEG)
+      );
+      const angleACD = Math.asin((GIVEN.AD * Math.sin(GIVEN.angleADC * DEG)) / AC) * RAD;
+      const angleCAD = 180 - GIVEN.angleADC - angleACD;
+      const angleACB = GIVEN.angleBCD - angleACD;
+      const angleABC = Math.asin((AC * Math.sin(angleACB * DEG)) / GIVEN.AB) * RAD;
+      const angleBAC = 180 - angleACB - angleABC;
+      const angleBAD = 360 - GIVEN.angleADC - GIVEN.angleBCD - angleABC; // 108.2272°
+      const angleDAE = 180 - angleBAD; // 71.7728°
+      const DE_LEN = GIVEN.AD * Math.sin(angleBAD * DEG); // 66.4877 cm
+
+      // Local 2D coordinates (u along AB, v perpendicular inside plane ABCD)
+      const local2D = {
+        A: { u: 0, v: 0 },
+        B: { u: GIVEN.AB, v: 0 },
+        D: {
+          u: GIVEN.AD * Math.cos(angleBAD * DEG), // -21.8948
+          v: DE_LEN                               //  66.4877
+        },
+        C: {
+          u: AC * Math.cos(angleBAC * DEG),       //  73.8507
+          v: AC * Math.sin(angleBAC * DEG)        //  37.6297
+        },
+        E: {
+          u: GIVEN.AD * Math.cos(angleBAD * DEG), // -21.8948
+          v: 0
+        }
+      };
+
+      // Dynamic state (modifiable via interactive sliders)
+      const state = {
+        tiltDeg: 65,      // Dihedral angle between plane ABCD and horizontal ground
+        vAzimuthDeg: 165, // Azimuth angle of V around F on ground plane (degrees)
+        currentStep: 0,
+        showLabels: true,
+        isPlaying: false,
+        stepAnimT: 1,     // 0 -> 1 animation progress per step
+        playTimer: 0
+      };
+
+      // Scale factor for comfortable Three.js scene units (1 unit = 10 cm)
+      const SCALE = 0.1;
+
+      // Computed 3D points (in Three.js coordinates: x right, y up, z toward viewer)
+      const pts = {
+        A: new THREE.Vector3(),
+        B: new THREE.Vector3(),
+        C: new THREE.Vector3(),
+        D: new THREE.Vector3(),
+        E: new THREE.Vector3(),
+        F: new THREE.Vector3(),
+        V: new THREE.Vector3(),
+        DF_len: 0,
+        VF_len: 0,
+        angleDVF: 0
+      };
+
+      // Center offset so pyramid sits nicely around the world origin
+      const WORLD_OFFSET = new THREE.Vector3(-1.8, 0, 1.4);
+
+      function mapLocalTo3D(u, v, tiltRad) {
+        return new THREE.Vector3(
+          u * SCALE + WORLD_OFFSET.x,
+          v * Math.sin(tiltRad) * SCALE + WORLD_OFFSET.y,
+          -v * Math.cos(tiltRad) * SCALE + WORLD_OFFSET.z
+        );
+      }
+
+      function compute3DGeometry() {
+        const tiltRad = state.tiltDeg * DEG;
+        pts.A.copy(mapLocalTo3D(local2D.A.u, local2D.A.v, tiltRad));
+        pts.B.copy(mapLocalTo3D(local2D.B.u, local2D.B.v, tiltRad));
+        pts.C.copy(mapLocalTo3D(local2D.C.u, local2D.C.v, tiltRad));
+        pts.D.copy(mapLocalTo3D(local2D.D.u, local2D.D.v, tiltRad));
+        pts.E.copy(mapLocalTo3D(local2D.E.u, local2D.E.v, tiltRad));
+
+        // Foot of perpendicular F from D to horizontal ground (y = 0)
+        pts.F.set(pts.D.x, 0, pts.D.z);
+
+        // Height DF and ground radius VF
+        pts.DF_len = DE_LEN * Math.sin(tiltRad);
+        const underSqrt = Math.max(0.01, GIVEN.VD * GIVEN.VD - pts.DF_len * pts.DF_len);
+        pts.VF_len = Math.sqrt(underSqrt);
+        pts.angleDVF = Math.asin(Math.min(1, pts.DF_len / GIVEN.VD)) * RAD;
+
+        // Place V on the circle of radius VF around F on y = 0
+        const azRad = state.vAzimuthDeg * DEG;
+        pts.V.set(
+          pts.F.x + pts.VF_len * SCALE * Math.cos(azRad),
+          0,
+          pts.F.z + pts.VF_len * SCALE * Math.sin(azRad)
+        );
+      }
+
+      // --------------------------------------------------------------------------
+      // 2. STEP METADATA & CAMERA PRESETS
+      // --------------------------------------------------------------------------
+      const STEPS = [
+        {
+          badge: 'Overview',
+          shortLabel: 'Overview',
+          title: 'Pyramid $VABCD$ on Horizontal Ground',
+          subtitle: 'Face $VAB$ rests on the horizontal ground while quadrilateral $ABCD$ tilts upward.',
+          cam: { theta: -0.18, phi: 1.18, radius: 19.5, target: [0.3, 2.2, 0.0] }
+        },
+        {
+          badge: 'Step 1 • (a)(i)',
+          shortLabel: '(a)(i) $AC$',
+          title: 'Find Distance $AC$ via Cosine Rule',
+          subtitle: 'In $\\triangle ADC$, $AD=70\\text{ cm}$, $CD=100\\text{ cm}$, $\\angle ADC=55^\\circ \\implies AC \\approx 82.9\\text{ cm}$.',
+          cam: { theta: 0.14, phi: 1.18, radius: 16.5, target: [1.5, 2.8, -0.5] }
+        },
+        {
+          badge: 'Step 2 • (a)(ii)',
+          shortLabel: '$\\angle ACD, \\angle ACB$',
+          title: 'Find $\\angle ACD$ and $\\angle ACB$',
+          subtitle: 'Sine Rule gives $\\angle ACD \\approx 43.77^\\circ$, so $\\angle ACB = 130^\\circ - 43.77^\\circ \\approx 86.23^\\circ$.',
+          cam: { theta: 0.28, phi: 1.16, radius: 16.0, target: [2.2, 2.7, -0.5] }
+        },
+        {
+          badge: 'Step 3 • (a)(ii)',
+          shortLabel: '$\\angle BAD$',
+          title: 'Find $\\angle ABC$ and $\\angle BAD$',
+          subtitle: 'In $\\triangle ABC$, $\\angle ABC \\approx 66.77^\\circ$. By angle sum of $ABCD$, $\\angle BAD \\approx 108.2^\\circ$.',
+          cam: { theta: 0.18, phi: 1.16, radius: 16.8, target: [1.8, 2.4, -0.3] }
+        },
+        {
+          badge: 'Step 4 • (b)',
+          shortLabel: 'Perp. $DE$',
+          title: 'Drop Perpendicular $DE \\perp AB$',
+          subtitle: 'Since $\\angle BAD$ is obtuse, $E$ lies on $BA$ produced. $DE = 70\\sin 71.77^\\circ \\approx 66.49\\text{ cm}$.',
+          cam: { theta: -0.35, phi: 1.12, radius: 15.8, target: [-2.2, 2.4, 0.6] }
+        },
+        {
+          badge: 'Step 5 • (b)',
+          shortLabel: 'Height $DF$',
+          title: 'Find Vertical Height $DF$ via $\\angle DEF = 65^\\circ$',
+          subtitle: 'Looking along $AB$, right $\\triangle DEF$ reveals the dihedral angle $65^\\circ$ and $DF \\approx 60.26\\text{ cm}$.',
+          cam: { theta: -1.42, phi: 1.32, radius: 15.2, target: [-3.5, 2.6, 0.2] }
+        },
+        {
+          badge: 'Step 6 • (b)',
+          shortLabel: '$\\angle DVF$ Verdict',
+          title: 'Find $\\angle DVF$ and Check the Claim',
+          subtitle: 'In vertical right $\\triangle DVF$, $\\sin\\angle DVF = \\frac{DF}{VD} \\implies \\angle DVF \\approx 48.9^\\circ < 50^\\circ$ (Correct!).',
+          cam: { theta: -0.58, phi: 1.24, radius: 16.2, target: [-4.8, 2.5, -0.2] }
+        }
+      ];
+
+      const CAMERA_PRESETS = {
+        figure2:   { theta: -0.18, phi: 1.18, radius: 19.5, target: [0.3, 2.2, 0.0] },
+        planeABCD: { theta: 0.14,  phi: 1.16, radius: 16.4, target: [1.6, 2.6, -0.4] },
+        sideDEF:   { theta: -1.48, phi: 1.35, radius: 14.8, target: [-3.6, 2.6, 0.2] },
+        triDVF:    { theta: -0.58, phi: 1.26, radius: 15.8, target: [-5.0, 2.5, -0.2] },
+        top:       { theta: -0.05, phi: 0.14, radius: 22.0, target: [-0.8, 0.0, 0.0] }
+      };
+
+      // --------------------------------------------------------------------------
+      // 3. THREE.JS SCENE SETUP & CUSTOM ORBIT CAMERA
+      // --------------------------------------------------------------------------
+      let scene, camera, renderer, container, labelsLayer;
+
+      // Spherical orbit state (current vs smooth target)
+      const orbit = {
+        theta: STEPS[0].cam.theta,
+        phi: STEPS[0].cam.phi,
+        radius: STEPS[0].cam.radius,
+        target: new THREE.Vector3(...STEPS[0].cam.target),
+        goalTheta: STEPS[0].cam.theta,
+        goalPhi: STEPS[0].cam.phi,
+        goalRadius: STEPS[0].cam.radius,
+        goalTarget: new THREE.Vector3(...STEPS[0].cam.target),
+        isDragging: false,
+        lastX: 0,
+        lastY: 0,
+        pinchDist: 0
+      };
+
+      // Dynamic geometry groups rebuilt whenever geometry/step changes
+      let dynamicGroup;
+      let groundCircleMesh;
+      let labelEntries = [];
+
+      // Reusable Materials
+      const MAT = {
+        edgeMain: new THREE.LineBasicMaterial({ color: 0xf8fafc, linewidth: 2 }),
+        edgeSubtle: new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.65 }),
+        edgeDashed: new THREE.LineDashedMaterial({ color: 0x94a3b8, dashSize: 0.35, gapSize: 0.22, transparent: true, opacity: 0.7 }),
+        edgeCyan: new THREE.LineBasicMaterial({ color: 0x22d3ee, linewidth: 2 }),
+        edgeAmber: new THREE.LineBasicMaterial({ color: 0xfbbf24, linewidth: 2 }),
+        edgeRose: new THREE.LineBasicMaterial({ color: 0xfb7185, linewidth: 2 }),
+        edgeEmerald: new THREE.LineBasicMaterial({ color: 0x34d399, linewidth: 2 }),
+        edgeRef50: new THREE.LineDashedMaterial({ color: 0xf43f5e, dashSize: 0.28, gapSize: 0.18, transparent: true, opacity: 0.85 }),
+        faceBase: new THREE.MeshPhongMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false }),
+        faceGroundVAB: new THREE.MeshPhongMaterial({ color: 0x64748b, transparent: true, opacity: 0.20, side: THREE.DoubleSide, depthWrite: false }),
+        faceSide: new THREE.MeshPhongMaterial({ color: 0x6366f1, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false }),
+        triCyan: new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.26, side: THREE.DoubleSide, depthWrite: false }),
+        triIndigo: new THREE.MeshBasicMaterial({ color: 0x818cf8, transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false }),
+        triAmber: new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false }),
+        triRose: new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.30, side: THREE.DoubleSide, depthWrite: false }),
+        triEmerald: new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.30, side: THREE.DoubleSide, depthWrite: false })
+      };
+
+      // Helper: create a glowing thick cylinder segment between two 3D points
+      function createRod(p1, p2, radius, colorHex, opacity = 1.0) {
+        const dir = new THREE.Vector3().subVectors(p2, p1);
+        const len = dir.length();
+        if (len < 1e-4) return new THREE.Object3D();
+        const geo = new THREE.CylinderGeometry(radius, radius, len, 12);
+        const mat = new THREE.MeshPhongMaterial({
+          color: colorHex,
+          emissive: colorHex,
+          emissiveIntensity: 0.35,
+          transparent: opacity < 1,
+          opacity
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+        return mesh;
+      }
+
+      // Helper: create a dashed 3D line between two points
+      function createDashedLine(p1, p2, mat) {
+        const geo = new THREE.BufferGeometry().setFromPoints([p1.clone(), p2.clone()]);
+        const line = new THREE.Line(geo, mat);
+        line.computeLineDistances();
+        return line;
+      }
+
+      // Helper: create a filled triangle mesh
+      function createTriangleMesh(p1, p2, p3, material) {
+        const geo = new THREE.BufferGeometry();
+        const vertices = new Float32Array([
+          p1.x, p1.y, p1.z,
+          p2.x, p2.y, p2.z,
+          p3.x, p3.y, p3.z
+        ]);
+        geo.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+        geo.computeVertexNormals();
+        return new THREE.Mesh(geo, material);
+      }
+
+      // Helper: create a 3D angle sector + arc curve between rays vertex->p1 and vertex->p2
+      function createAngleArc(vertex, p1, p2, radius, colorHex, fillOpacity = 0.35) {
+        const group = new THREE.Group();
+        const u = new THREE.Vector3().subVectors(p1, vertex).normalize();
+        const vRaw = new THREE.Vector3().subVectors(p2, vertex).normalize();
+        const dot = Math.max(-1, Math.min(1, u.dot(vRaw)));
+        const angle = Math.acos(dot);
+        if (angle < 0.01) return group;
+
+        // Orthonormal basis (u, w) in the plane of the angle
+        const w = vRaw.clone().addScaledVector(u, -dot);
+        if (w.lengthSq() < 1e-6) return group;
+        w.normalize();
+
+        const segments = 28;
+        const arcPoints = [];
+        const sectorVerts = [];
+        for (let i = 0; i <= segments; i++) {
+          const a = (i / segments) * angle;
+          const pt = vertex.clone()
+            .addScaledVector(u, Math.cos(a) * radius)
+            .addScaledVector(w, Math.sin(a) * radius);
+          arcPoints.push(pt);
+        }
+
+        // Arc outline
+        const arcGeo = new THREE.BufferGeometry().setFromPoints(arcPoints);
+        const arcMat = new THREE.LineBasicMaterial({ color: colorHex });
+        group.add(new THREE.Line(arcGeo, arcMat));
+
+        // Sector fan fill
+        for (let i = 0; i < segments; i++) {
+          sectorVerts.push(
+            vertex.x, vertex.y, vertex.z,
+            arcPoints[i].x, arcPoints[i].y, arcPoints[i].z,
+            arcPoints[i + 1].x, arcPoints[i + 1].y, arcPoints[i + 1].z
+          );
+        }
+        const fanGeo = new THREE.BufferGeometry();
+        fanGeo.setAttribute('position', new THREE.Float32BufferAttribute(sectorVerts, 3));
+        const fanMat = new THREE.MeshBasicMaterial({
+          color: colorHex,
+          transparent: true,
+          opacity: fillOpacity,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        group.add(new THREE.Mesh(fanGeo, fanMat));
+        return group;
+      }
+
+      // Helper: create a 3D right-angle square marker at vertex
+      function createRightAngleMarker(vertex, p1, p2, size, colorHex) {
+        const u = new THREE.Vector3().subVectors(p1, vertex).normalize().multiplyScalar(size);
+        const v = new THREE.Vector3().subVectors(p2, vertex).normalize().multiplyScalar(size);
+        const c1 = vertex.clone().add(u);
+        const c2 = vertex.clone().add(u).add(v);
+        const c3 = vertex.clone().add(v);
+        const geo = new THREE.BufferGeometry().setFromPoints([c1, c2, c3]);
+        return new THREE.Line(geo, new THREE.LineBasicMaterial({ color: colorHex }));
+      }
+
+      // Helper: create a vertex dot sphere
+      function createVertexDot(pos, radius, colorHex) {
+        const geo = new THREE.SphereGeometry(radius, 18, 18);
+        const mat = new THREE.MeshPhongMaterial({
+          color: colorHex,
+          emissive: colorHex,
+          emissiveIntensity: 0.45
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.copy(pos);
+        return mesh;
+      }
+
+      // Helper: midpoint shifted slightly toward an offset vector
+      function midPoint(a, b, offset = new THREE.Vector3()) {
+        return new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5).add(offset);
+      }
+
+      // Helper: angle bisector label position
+      function angleLabelPos(vertex, p1, p2, dist) {
+        const u = new THREE.Vector3().subVectors(p1, vertex).normalize();
+        const v = new THREE.Vector3().subVectors(p2, vertex).normalize();
+        const bis = u.add(v).normalize();
+        return vertex.clone().addScaledVector(bis, dist);
+      }
+
+      // --------------------------------------------------------------------------
+      // 4. REBUILD 3D SCENE FOR CURRENT STEP & ANIMATION PROGRESS (t in [0, 1])
+      // --------------------------------------------------------------------------
+      function rebuildDynamicGeometry(t) {
+        // Dispose previous children cleanly
+        while (dynamicGroup.children.length > 0) {
+          const child = dynamicGroup.children[0];
+          dynamicGroup.remove(child);
+        }
+
+        const step = state.currentStep;
+        const ease = 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+
+        // --- A. Base Pyramid Edges & Translucent Faces ---
+        // Face VAB on horizontal ground
+        dynamicGroup.add(createTriangleMesh(pts.V, pts.A, pts.B, MAT.faceGroundVAB));
+
+        // Base quadrilateral ABCD (split into ADC + ABC)
+        dynamicGroup.add(createTriangleMesh(pts.A, pts.D, pts.C, MAT.faceBase));
+        dynamicGroup.add(createTriangleMesh(pts.A, pts.B, pts.C, MAT.faceBase));
+
+        // Subtle pyramid side faces
+        dynamicGroup.add(createTriangleMesh(pts.V, pts.A, pts.D, MAT.faceSide));
+        dynamicGroup.add(createTriangleMesh(pts.V, pts.D, pts.C, MAT.faceSide));
+
+        // Main solid edges of pyramid VABCD
+        const solidEdges = [
+          [pts.A, pts.B], [pts.A, pts.D], [pts.D, pts.C], [pts.C, pts.B],
+          [pts.V, pts.A], [pts.V, pts.D]
+        ];
+        solidEdges.forEach(([p1, p2]) => {
+          dynamicGroup.add(createRod(p1, p2, 0.042, 0xe2e8f0, 0.92));
+        });
+
+        // Dashed back edges (matching Figure 2 convention: VB and VC)
+        dynamicGroup.add(createDashedLine(pts.V, pts.B, MAT.edgeDashed));
+        dynamicGroup.add(createDashedLine(pts.V, pts.C, MAT.edgeDashed));
+
+        // Core Vertices
+        [pts.A, pts.B, pts.C, pts.D, pts.V].forEach((p) => {
+          dynamicGroup.add(createVertexDot(p, 0.14, 0xf8fafc));
+        });
+
+        // --- B. Prepare Projected 3D Labels List ---
+        const labels = [
+          { pos: pts.A.clone().add(new THREE.Vector3(0, -0.45, 0.5)), tex: 'A', cls: 'vertex-badge' },
+          { pos: pts.B.clone().add(new THREE.Vector3(0.45, -0.35, 0.35)), tex: 'B', cls: 'vertex-badge' },
+          { pos: pts.C.clone().add(new THREE.Vector3(0.45, 0.4, 0)), tex: 'C', cls: 'vertex-badge' },
+          { pos: pts.D.clone().add(new THREE.Vector3(0, 0.55, 0)), tex: 'D', cls: 'vertex-badge' },
+          { pos: pts.V.clone().add(new THREE.Vector3(-0.55, 0.25, 0.2)), tex: 'V', cls: 'vertex-badge' }
+        ];
+
+        // --- C. Step-Specific Highlighting & Animated Constructions ---
+
+        if (step === 0) {
+          // Overview: Show all given lengths and angles from Figure 2
+          dynamicGroup.add(createAngleArc(pts.D, pts.A, pts.C, 1.35, 0x38bdf8, 0.32));
+          dynamicGroup.add(createAngleArc(pts.C, pts.D, pts.B, 1.25, 0xa78bfa, 0.32));
+
+          labels.push(
+            { pos: midPoint(pts.A, pts.B, new THREE.Vector3(0, -0.35, 0.45)), tex: '90\\text{ cm}', cls: 'measure-badge' },
+            { pos: midPoint(pts.A, pts.D, new THREE.Vector3(-0.65, 0.1, 0.15)), tex: '70\\text{ cm}', cls: 'measure-badge' },
+            { pos: midPoint(pts.C, pts.D, new THREE.Vector3(0.1, 0.55, 0)), tex: '100\\text{ cm}', cls: 'measure-badge' },
+            { pos: angleLabelPos(pts.D, pts.A, pts.C, 2.05), tex: '55^\\circ', cls: 'measure-badge highlight-cyan' },
+            { pos: angleLabelPos(pts.C, pts.D, pts.B, 1.9), tex: '130^\\circ', cls: 'measure-badge highlight-violet' }
+          );
+        }
+
+        if (step === 1) {
+          // Step 1: Highlight triangle ADC & animate diagonal AC drawing in
+          const acAnimEnd = new THREE.Vector3().lerpVectors(pts.A, pts.C, ease);
+          dynamicGroup.add(createTriangleMesh(pts.A, pts.D, pts.C, MAT.triCyan));
+          dynamicGroup.add(createRod(pts.A, pts.D, 0.065, 0x38bdf8));
+          dynamicGroup.add(createRod(pts.C, pts.D, 0.065, 0x38bdf8));
+          dynamicGroup.add(createRod(pts.A, acAnimEnd, 0.085, 0x22d3ee));
+          dynamicGroup.add(createAngleArc(pts.D, pts.A, pts.C, 1.45, 0x22d3ee, 0.45));
+
+          labels.push(
+            { pos: midPoint(pts.A, pts.D, new THREE.Vector3(-0.7, 0.1, 0)), tex: '70\\text{ cm}', cls: 'measure-badge' },
+            { pos: midPoint(pts.C, pts.D, new THREE.Vector3(0.1, 0.55, 0)), tex: '100\\text{ cm}', cls: 'measure-badge' },
+            { pos: angleLabelPos(pts.D, pts.A, pts.C, 2.15), tex: '55^\\circ', cls: 'measure-badge highlight-cyan' },
+            { pos: midPoint(pts.A, acAnimEnd, new THREE.Vector3(0.15, -0.45, 0.2)), tex: 'AC \\approx 82.9\\text{ cm}', cls: 'measure-badge highlight-cyan' }
+          );
+        }
+
+        if (step === 2) {
+          // Step 2: Angles at C (angle ACD and angle ACB)
+          dynamicGroup.add(createTriangleMesh(pts.A, pts.D, pts.C, MAT.triCyan));
+          dynamicGroup.add(createRod(pts.A, pts.C, 0.075, 0x22d3ee));
+          dynamicGroup.add(createAngleArc(pts.C, pts.D, pts.A, 1.55 * ease, 0x38bdf8, 0.45));
+          dynamicGroup.add(createAngleArc(pts.C, pts.A, pts.B, 1.35 * ease, 0xa855f7, 0.48));
+
+          labels.push(
+            { pos: midPoint(pts.A, pts.C, new THREE.Vector3(0, -0.4, 0.2)), tex: '82.89\\text{ cm}', cls: 'measure-badge' },
+            { pos: midPoint(pts.A, pts.D, new THREE.Vector3(-0.65, 0.1, 0)), tex: '70\\text{ cm}', cls: 'measure-badge' },
+            { pos: angleLabelPos(pts.C, pts.D, pts.A, 2.45), tex: '43.77^\\circ', cls: 'measure-badge highlight-cyan' },
+            { pos: angleLabelPos(pts.C, pts.A, pts.B, 2.1), tex: '86.23^\\circ', cls: 'measure-badge highlight-violet' }
+          );
+        }
+
+        if (step === 3) {
+          // Step 3: Triangle ABC -> angle ABC -> angle BAD
+          dynamicGroup.add(createTriangleMesh(pts.A, pts.B, pts.C, MAT.triIndigo));
+          dynamicGroup.add(createRod(pts.A, pts.C, 0.065, 0x38bdf8));
+          dynamicGroup.add(createRod(pts.A, pts.B, 0.075, 0x818cf8));
+          dynamicGroup.add(createRod(pts.A, pts.D, 0.075, 0x818cf8));
+
+          dynamicGroup.add(createAngleArc(pts.B, pts.A, pts.C, 1.4 * ease, 0x818cf8, 0.45));
+          dynamicGroup.add(createAngleArc(pts.A, pts.B, pts.D, 1.65 * ease, 0x4f46e5, 0.48));
+
+          labels.push(
+            { pos: midPoint(pts.A, pts.B, new THREE.Vector3(0, -0.4, 0.45)), tex: '90\\text{ cm}', cls: 'measure-badge' },
+            { pos: midPoint(pts.A, pts.C, new THREE.Vector3(0, 0.35, 0)), tex: '82.89\\text{ cm}', cls: 'measure-badge' },
+            { pos: angleLabelPos(pts.B, pts.A, pts.C, 2.15), tex: '66.77^\\circ', cls: 'measure-badge highlight-violet' },
+            { pos: angleLabelPos(pts.A, pts.B, pts.D, 2.35), tex: '\\angle BAD \\approx 108.2^\\circ', cls: 'measure-badge highlight-cyan' }
+          );
+        }
+
+        if (step === 4) {
+          // Step 4: Extend BA to E, drop DE perpendicular to AB
+          const eAnim = new THREE.Vector3().lerpVectors(pts.A, pts.E, ease);
+          const dToEAnim = new THREE.Vector3().lerpVectors(pts.D, pts.E, ease);
+
+          // Dashed production of BA to E
+          dynamicGroup.add(createDashedLine(pts.A, eAnim, MAT.edgeAmber));
+          dynamicGroup.add(createRod(pts.D, dToEAnim, 0.085, 0xfbbf24));
+          dynamicGroup.add(createRod(pts.A, pts.D, 0.075, 0xf59e0b));
+          dynamicGroup.add(createTriangleMesh(pts.D, pts.A, pts.E, MAT.triAmber));
+
+          if (ease > 0.65) {
+            dynamicGroup.add(createVertexDot(pts.E, 0.14, 0xf59e0b));
+            dynamicGroup.add(createRightAngleMarker(pts.E, pts.D, pts.A, 0.55, 0xfde68a));
+            dynamicGroup.add(createAngleArc(pts.A, pts.D, pts.E, 1.35, 0xfbbf24, 0.45));
+            labels.push(
+              { pos: pts.E.clone().add(new THREE.Vector3(-0.35, -0.45, 0.35)), tex: 'E', cls: 'vertex-badge aux' },
+              { pos: angleLabelPos(pts.A, pts.D, pts.E, 2.05), tex: '71.77^\\circ', cls: 'measure-badge highlight-amber' },
+              { pos: midPoint(pts.D, pts.E, new THREE.Vector3(-0.95, 0.1, 0)), tex: 'DE \\approx 66.49\\text{ cm}', cls: 'measure-badge highlight-amber' }
+            );
+          }
+
+          labels.push(
+            { pos: midPoint(pts.A, pts.D, new THREE.Vector3(0.8, 0.15, 0)), tex: '70\\text{ cm}', cls: 'measure-badge' }
+          );
+        }
+
+        if (step === 5) {
+          // Step 5: Right triangle DEF showing dihedral angle (tiltDeg, default 65°) & height DF
+          const dToFAnim = new THREE.Vector3().lerpVectors(pts.D, pts.F, ease);
+          const eToFAnim = new THREE.Vector3().lerpVectors(pts.E, pts.F, ease);
+
+          dynamicGroup.add(createDashedLine(pts.A, pts.E, MAT.edgeAmber));
+          dynamicGroup.add(createRod(pts.D, pts.E, 0.075, 0xfbbf24));
+          dynamicGroup.add(createRod(pts.D, dToFAnim, 0.09, 0xf43f5e));
+          dynamicGroup.add(createRod(pts.E, eToFAnim, 0.07, 0xfb7185));
+          dynamicGroup.add(createTriangleMesh(pts.D, pts.E, pts.F, MAT.triRose));
+
+          dynamicGroup.add(createVertexDot(pts.E, 0.14, 0xf59e0b));
+          if (ease > 0.6) {
+            dynamicGroup.add(createVertexDot(pts.F, 0.14, 0xf43f5e));
+            dynamicGroup.add(createRightAngleMarker(pts.F, pts.D, pts.E, 0.55, 0xfda4af));
+            dynamicGroup.add(createAngleArc(pts.E, pts.D, pts.F, 1.45, 0xf43f5e, 0.50));
+            labels.push(
+              { pos: pts.F.clone().add(new THREE.Vector3(0.4, -0.35, -0.35)), tex: 'F', cls: 'vertex-badge aux' },
+              { pos: angleLabelPos(pts.E, pts.D, pts.F, 2.2), tex: `${state.tiltDeg.toFixed(1).replace(/\.0$/, '')}^\\circ`, cls: 'measure-badge highlight-rose' },
+              { pos: midPoint(pts.D, pts.F, new THREE.Vector3(0.95, 0.1, -0.2)), tex: `DF \\approx ${pts.DF_len.toFixed(2)}\\text{ cm}`, cls: 'measure-badge highlight-rose' }
+            );
+          }
+
+          labels.push(
+            { pos: pts.E.clone().add(new THREE.Vector3(0, -0.45, 0.45)), tex: 'E', cls: 'vertex-badge aux' },
+            { pos: midPoint(pts.D, pts.E, new THREE.Vector3(0.2, 0.25, 0.9)), tex: '66.49\\text{ cm}', cls: 'measure-badge highlight-amber' }
+          );
+        }
+
+        if (step === 6) {
+          // Step 6: Right triangle DVF + ground locus circle of V + 50° reference ray!
+          const vToFAnim = new THREE.Vector3().lerpVectors(pts.V, pts.F, ease);
+
+          // Keep subtle DE & EF context
+          dynamicGroup.add(createDashedLine(pts.A, pts.E, MAT.edgeSubtle));
+          dynamicGroup.add(createDashedLine(pts.D, pts.E, MAT.edgeSubtle));
+          dynamicGroup.add(createDashedLine(pts.E, pts.F, MAT.edgeSubtle));
+
+          // Ground locus circle centered at F with radius VF (shows invariance of V's azimuth)
+          const circlePts = [];
+          const segs = 64;
+          const rGround = pts.VF_len * SCALE;
+          for (let i = 0; i <= segs; i++) {
+            const a = (i / segs) * Math.PI * 2;
+            circlePts.push(new THREE.Vector3(
+              pts.F.x + rGround * Math.cos(a),
+              0.02,
+              pts.F.z + rGround * Math.sin(a)
+            ));
+          }
+          const locusGeo = new THREE.BufferGeometry().setFromPoints(circlePts);
+          const locusMat = new THREE.LineDashedMaterial({ color: 0x38bdf8, dashSize: 0.25, gapSize: 0.2, transparent: true, opacity: 0.45 });
+          const locusLine = new THREE.Line(locusGeo, locusMat);
+          locusLine.computeLineDistances();
+          dynamicGroup.add(locusLine);
+
+          // Highlight vertical right triangle DVF
+          dynamicGroup.add(createTriangleMesh(pts.D, pts.V, pts.F, MAT.triEmerald));
+          dynamicGroup.add(createRod(pts.V, pts.D, 0.095, 0x34d399));
+          dynamicGroup.add(createRod(pts.D, pts.F, 0.085, 0xf43f5e));
+          dynamicGroup.add(createRod(pts.V, vToFAnim, 0.08, 0x10b981));
+
+          dynamicGroup.add(createVertexDot(pts.F, 0.14, 0x10b981));
+          dynamicGroup.add(createRightAngleMarker(pts.F, pts.D, pts.V, 0.6, 0x6ee7b7));
+          dynamicGroup.add(createAngleArc(pts.V, pts.D, pts.F, 1.85 * ease, 0x10b981, 0.52));
+
+          // 50° reference ray from V inside plane DVF to visually prove < 50° (or >= 50° if user adjusts tilt slider)
+          const dirVF = new THREE.Vector3().subVectors(pts.F, pts.V).normalize();
+          const up = new THREE.Vector3(0, 1, 0);
+          const refLen = GIVEN.VD * SCALE;
+          const refEnd = pts.V.clone()
+            .addScaledVector(dirVF, refLen * Math.cos(50 * DEG))
+            .addScaledVector(up, refLen * Math.sin(50 * DEG));
+          dynamicGroup.add(createDashedLine(pts.V, refEnd, MAT.edgeRef50));
+
+          const dvfStr = pts.angleDVF.toFixed(1);
+          const isLess = pts.angleDVF < 50;
+          labels.push(
+            { pos: pts.F.clone().add(new THREE.Vector3(0.45, -0.35, -0.35)), tex: 'F', cls: 'vertex-badge aux' },
+            { pos: midPoint(pts.V, pts.D, new THREE.Vector3(-0.85, 0.35, 0)), tex: 'VD = 80\\text{ cm}', cls: 'measure-badge highlight-emerald' },
+            { pos: midPoint(pts.D, pts.F, new THREE.Vector3(1.1, 0.0, 0)), tex: `DF \\approx ${pts.DF_len.toFixed(2)}\\text{ cm}`, cls: 'measure-badge highlight-rose' },
+            { pos: angleLabelPos(pts.V, pts.D, pts.F, 2.75), tex: `\\angle DVF \\approx ${dvfStr}^\\circ`, cls: isLess ? 'measure-badge highlight-emerald' : 'measure-badge highlight-rose' },
+            { pos: refEnd.clone().add(new THREE.Vector3(0, 0.35, 0)), tex: '50^\\circ\\text{ ref.}', cls: 'measure-badge highlight-rose' }
+          );
+        }
+
+        rebuildLabelDOM(labels);
+      }
+
+      // --------------------------------------------------------------------------
+      // 5. PROJECTED 3D KATEX LABELS MANAGEMENT
+      // --------------------------------------------------------------------------
+      function rebuildLabelDOM(labels) {
+        labelsLayer.innerHTML = '';
+        labelEntries = [];
+        if (!state.showLabels) return;
+
+        labels.forEach((item) => {
+          const el = document.createElement('div');
+          el.className = `label-3d ${item.cls}`;
+          try {
+            if (window.katex) {
+              katex.render(item.tex, el, { throwOnError: false, displayMode: false });
+            } else {
+              el.textContent = item.tex;
+            }
+          } catch (err) {
+            el.textContent = item.tex;
+          }
+          labelsLayer.appendChild(el);
+          labelEntries.push({ el, pos: item.pos });
+        });
+      }
+
+      function updateProjectedLabels() {
+        if (!state.showLabels || !labelEntries.length) return;
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        const tempV = new THREE.Vector3();
+
+        for (let i = 0; i < labelEntries.length; i++) {
+          const entry = labelEntries[i];
+          tempV.copy(entry.pos).project(camera);
+          if (tempV.z > 1) {
+            entry.el.style.opacity = '0';
+          } else {
+            const x = (tempV.x * 0.5 + 0.5) * w;
+            const y = (-tempV.y * 0.5 + 0.5) * h;
+            entry.el.style.opacity = '1';
+            entry.el.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+          }
+        }
+      }
+
+      // --------------------------------------------------------------------------
+      // 6. INITIALIZE THREE.JS SCENE, GROUND PLANE & INTERACTIONS
+      // --------------------------------------------------------------------------
+      function initThree() {
+        container = document.getElementById('canvas-container');
+        labelsLayer = document.getElementById('labels-layer');
+        const canvas = document.getElementById('three-canvas');
+
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0f172a);
+
+        camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 200);
+
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(container.clientWidth, container.clientHeight, false);
+
+        // Lighting
+        const ambient = new THREE.AmbientLight(0xffffff, 0.72);
+        scene.add(ambient);
+
+        const dirLight1 = new THREE.DirectionalLight(0xe0f2fe, 0.85);
+        dirLight1.position.set(12, 22, 14);
+        scene.add(dirLight1);
+
+        const dirLight2 = new THREE.DirectionalLight(0xc7d2fe, 0.45);
+        dirLight2.position.set(-15, 10, -12);
+        scene.add(dirLight2);
+
+        // Horizontal Ground Plane (styled after Figure 2's dash-dot frame + subtle grid)
+        const groundPlaneGeo = new THREE.PlaneGeometry(28, 17);
+        const groundPlaneMat = new THREE.MeshPhongMaterial({
+          color: 0x1e293b,
+          transparent: true,
+          opacity: 0.78,
+          side: THREE.DoubleSide
+        });
+        const groundPlane = new THREE.Mesh(groundPlaneGeo, groundPlaneMat);
+        groundPlane.rotation.x = -Math.PI / 2;
+        groundPlane.position.set(-0.6, -0.02, -0.4);
+        scene.add(groundPlane);
+
+        // Ground Grid
+        const grid = new THREE.GridHelper(28, 28, 0x334155, 0x1e293b);
+        grid.position.set(-0.6, -0.01, -0.4);
+        scene.add(grid);
+
+        // Ground Border Frame (dashed cyan-slate border echoing Figure 2)
+        const bx = 14, bz = 8.5, cx = -0.6, cz = -0.4;
+        const borderPts = [
+          new THREE.Vector3(cx - bx, 0.01, cz - bz),
+          new THREE.Vector3(cx + bx, 0.01, cz - bz),
+          new THREE.Vector3(cx + bx, 0.01, cz + bz),
+          new THREE.Vector3(cx - bx, 0.01, cz + bz),
+          new THREE.Vector3(cx - bx, 0.01, cz - bz)
+        ];
+        const borderGeo = new THREE.BufferGeometry().setFromPoints(borderPts);
+        const borderMat = new THREE.LineDashedMaterial({ color: 0x64748b, dashSize: 0.7, gapSize: 0.35 });
+        const borderLine = new THREE.Line(borderGeo, borderMat);
+        borderLine.computeLineDistances();
+        scene.add(borderLine);
+
+        // Dynamic geometry container
+        dynamicGroup = new THREE.Group();
+        scene.add(dynamicGroup);
+
+        // Compute initial geometry and draw Step 0
+        compute3DGeometry();
+        rebuildDynamicGeometry(1);
+        bindCanvasControls(canvas);
+
+        // Responsive Resize Handling
+        const handleResize = () => {
+          const w = container.clientWidth;
+          const h = container.clientHeight;
+          if (w > 0 && h > 0) {
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h, false);
+            renderer.render(scene, camera);
+            updateProjectedLabels();
+          }
+        };
+        window.addEventListener('resize', handleResize);
+        if (window.ResizeObserver) {
+          new ResizeObserver(handleResize).observe(container);
+        }
+      }
+
+      // Mouse & Touch Orbit Controls
+      function bindCanvasControls(canvas) {
+        canvas.addEventListener('mousedown', (e) => {
+          orbit.isDragging = true;
+          orbit.lastX = e.clientX;
+          orbit.lastY = e.clientY;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!orbit.isDragging) return;
+          const dx = e.clientX - orbit.lastX;
+          const dy = e.clientY - orbit.lastY;
+          orbit.lastX = e.clientX;
+          orbit.lastY = e.clientY;
+          orbit.goalTheta -= dx * 0.008;
+          orbit.goalPhi = Math.max(0.12, Math.min(Math.PI * 0.49, orbit.goalPhi - dy * 0.008));
+        });
+
+        window.addEventListener('mouseup', () => {
+          orbit.isDragging = false;
+        });
+
+        canvas.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          orbit.goalRadius = Math.max(8, Math.min(34, orbit.goalRadius + e.deltaY * 0.012));
+        }, { passive: false });
+
+        // Touch drag & pinch-to-zoom
+        canvas.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            orbit.isDragging = true;
+            orbit.lastX = e.touches[0].clientX;
+            orbit.lastY = e.touches[0].clientY;
+          } else if (e.touches.length === 2) {
+            orbit.isDragging = false;
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            orbit.pinchDist = Math.hypot(dx, dy);
+          }
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 1 && orbit.isDragging) {
+            e.preventDefault();
+            const dx = e.touches[0].clientX - orbit.lastX;
+            const dy = e.touches[0].clientY - orbit.lastY;
+            orbit.lastX = e.touches[0].clientX;
+            orbit.lastY = e.touches[0].clientY;
+            orbit.goalTheta -= dx * 0.009;
+            orbit.goalPhi = Math.max(0.12, Math.min(Math.PI * 0.49, orbit.goalPhi - dy * 0.009));
+          } else if (e.touches.length === 2) {
+            e.preventDefault();
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            const dist = Math.hypot(dx, dy);
+            const delta = orbit.pinchDist - dist;
+            orbit.pinchDist = dist;
+            orbit.goalRadius = Math.max(8, Math.min(34, orbit.goalRadius + delta * 0.04));
+          }
+        }, { passive: false });
+
+        canvas.addEventListener('touchend', () => {
+          orbit.isDragging = false;
+        });
+      }
+
+      // --------------------------------------------------------------------------
+      // 7. CAMERA TRANSITION & STEP NAVIGATION
+      // --------------------------------------------------------------------------
+      function setCameraGoal(preset) {
+        orbit.goalTheta = preset.theta;
+        orbit.goalPhi = preset.phi;
+        orbit.goalRadius = preset.radius;
+        orbit.goalTarget.set(preset.target[0], preset.target[1], preset.target[2]);
+      }
+
+      function renderMathInElementSafe(el) {
+        if (window.renderMathInElement) {
+          try {
+            renderMathInElement(el, {
+              delimiters: [
+                { left: '$$', right: '$$', display: true },
+                { left: '$', right: '$', display: false }
+              ],
+              throwOnError: false
+            });
+          } catch (e) {
+            // Fallback silently if KaTeX encounters unexpected text
+          }
+        }
+      }
+
+      function goToStep(index, scrollCard = false) {
+        const clamped = Math.max(0, Math.min(STEPS.length - 1, index));
+        state.currentStep = clamped;
+        state.stepAnimT = 0; // Trigger draw-in animation
+        state.playTimer = 0;
+
+        const info = STEPS[clamped];
+        setCameraGoal(info.cam);
+
+        // Update stage banner
+        const badgeEl = document.getElementById('stage-step-badge');
+        const titleEl = document.getElementById('stage-step-title');
+        const subEl = document.getElementById('stage-step-subtitle');
+        badgeEl.textContent = info.badge;
+        titleEl.innerHTML = info.title;
+        subEl.innerHTML = info.subtitle;
+        renderMathInElementSafe(titleEl);
+        renderMathInElementSafe(subEl);
+
+        // Update progress pills
+        document.querySelectorAll('.step-pill').forEach((btn, idx) => {
+          if (idx === clamped) {
+            btn.className = 'step-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition cursor-pointer';
+          } else if (idx < clamped) {
+            btn.className = 'step-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/80 transition cursor-pointer';
+          } else {
+            btn.className = 'step-pill px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer';
+          }
+        });
+
+        // Update solution cards active styling
+        const cards = document.querySelectorAll('.step-card');
+        cards.forEach((card) => {
+          const s = Number(card.getAttribute('data-step'));
+          if (s === clamped) {
+            card.classList.add('active');
+            if (scrollCard) {
+              card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          } else {
+            card.classList.remove('active');
+          }
+        });
+
+        // Update Prev/Next button disabled states
+        document.getElementById('btn-prev').disabled = clamped === 0;
+        document.getElementById('btn-prev').classList.toggle('opacity-40', clamped === 0);
+        document.getElementById('btn-next').disabled = clamped === STEPS.length - 1;
+        document.getElementById('btn-next').classList.toggle('opacity-40', clamped === STEPS.length - 1);
+
+        rebuildDynamicGeometry(0.01);
+      }
+
+      function toggleAutoPlay() {
+        state.isPlaying = !state.isPlaying;
+        const iconPlay = document.getElementById('icon-play');
+        const iconPause = document.getElementById('icon-pause');
+        const label = document.getElementById('play-label');
+
+        if (state.isPlaying) {
+          if (state.currentStep === STEPS.length - 1) {
+            goToStep(0, true);
+          }
+          iconPlay.classList.add('hidden');
+          iconPause.classList.remove('hidden');
+          label.textContent = 'Pause';
+          state.playTimer = 0;
+        } else {
+          iconPlay.classList.remove('hidden');
+          iconPause.classList.add('hidden');
+          label.textContent = 'Auto Play';
+        }
+      }
+
+      // --------------------------------------------------------------------------
+      // 8. LIVE INTERACTIVE SLIDERS READOUT UPDATE
+      // --------------------------------------------------------------------------
+      function updateLabReadouts() {
+        const tiltEl = document.getElementById('readout-tilt');
+        const dvfEl = document.getElementById('readout-dvf-live');
+        const vposEl = document.getElementById('readout-vpos');
+
+        const isLess = pts.angleDVF < 50;
+        const cmpSymbol = isLess ? '<' : '\\ge';
+
+        if (window.katex) {
+          katex.render(`${state.tiltDeg.toFixed(1)}^\\circ`, tiltEl, { throwOnError: false });
+          katex.render(`\\angle DVF = ${pts.angleDVF.toFixed(1)}^\\circ ${cmpSymbol} 50^\\circ`, dvfEl, { throwOnError: false });
+          katex.render(`${state.vAzimuthDeg}^\\circ`, vposEl, { throwOnError: false });
+        } else {
+          tiltEl.textContent = `${state.tiltDeg.toFixed(1)}°`;
+          dvfEl.textContent = `∠DVF = ${pts.angleDVF.toFixed(1)}°`;
+          vposEl.textContent = `${state.vAzimuthDeg}°`;
+        }
+
+        dvfEl.className = isLess
+          ? 'font-semibold text-emerald-700'
+          : 'font-semibold text-rose-600';
+      }
+
+      // --------------------------------------------------------------------------
+      // 9. UI BINDING
+      // --------------------------------------------------------------------------
+      function initUI() {
+        // Render all initial LaTeX across the document
+        renderMathInElementSafe(document.body);
+
+        // Build Step Pills
+        const pillsContainer = document.getElementById('step-pills');
+        STEPS.forEach((s, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'step-pill px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer';
+          btn.innerHTML = `${idx}. ${s.shortLabel}`;
+          btn.addEventListener('click', () => {
+            if (state.isPlaying) toggleAutoPlay();
+            goToStep(idx, true);
+          });
+          pillsContainer.appendChild(btn);
+          renderMathInElementSafe(btn);
+        });
+
+        // Clickable Step Cards
+        document.querySelectorAll('.step-card').forEach((card) => {
+          card.addEventListener('click', () => {
+            if (state.isPlaying) toggleAutoPlay();
+            const stepIdx = Number(card.getAttribute('data-step'));
+            goToStep(stepIdx, false);
+          });
+        });
+
+        // Header Prev / Next / Play buttons
+        document.getElementById('btn-prev').addEventListener('click', () => {
+          if (state.isPlaying) toggleAutoPlay();
+          goToStep(state.currentStep - 1, true);
+        });
+        document.getElementById('btn-next').addEventListener('click', () => {
+          if (state.isPlaying) toggleAutoPlay();
+          goToStep(state.currentStep + 1, true);
+        });
+        document.getElementById('btn-play').addEventListener('click', toggleAutoPlay);
+
+        // Replay step animation
+        document.getElementById('btn-replay-step').addEventListener('click', () => {
+          state.stepAnimT = 0;
+          setCameraGoal(STEPS[state.currentStep].cam);
+        });
+
+        // Toggle 3D Labels
+        const toggleLabelsBtn = document.getElementById('btn-toggle-labels');
+        toggleLabelsBtn.addEventListener('click', () => {
+          state.showLabels = !state.showLabels;
+          toggleLabelsBtn.textContent = state.showLabels ? 'Labels: On' : 'Labels: Off';
+          rebuildDynamicGeometry(state.stepAnimT);
+        });
+
+        // Camera Presets
+        document.querySelectorAll('.cam-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-cam');
+            if (CAMERA_PRESETS[key]) {
+              setCameraGoal(CAMERA_PRESETS[key]);
+            }
+          });
+        });
+
+        // Interactive Sliders
+        const sliderTilt = document.getElementById('slider-tilt');
+        const sliderVpos = document.getElementById('slider-vpos');
+
+        sliderTilt.addEventListener('input', (e) => {
+          state.tiltDeg = parseFloat(e.target.value);
+          if (state.currentStep < 5) {
+            goToStep(6, false);
+            state.stepAnimT = 1;
+          }
+          compute3DGeometry();
+          updateLabReadouts();
+          rebuildDynamicGeometry(1);
+        });
+
+        sliderVpos.addEventListener('input', (e) => {
+          state.vAzimuthDeg = parseFloat(e.target.value);
+          if (state.currentStep < 6) {
+            goToStep(6, false);
+            state.stepAnimT = 1;
+          }
+          compute3DGeometry();
+          updateLabReadouts();
+          rebuildDynamicGeometry(1);
+        });
+
+        document.getElementById('btn-reset-lab').addEventListener('click', () => {
+          state.tiltDeg = 65;
+          state.vAzimuthDeg = 165;
+          sliderTilt.value = '65';
+          sliderVpos.value = '165';
+          compute3DGeometry();
+          updateLabReadouts();
+          rebuildDynamicGeometry(1);
+        });
+
+        // Keyboard shortcuts (Left/Right arrows to step)
+        window.addEventListener('keydown', (e) => {
+          if (e.target.tagName === 'INPUT') return;
+          if (e.key === 'ArrowRight') {
+            if (state.isPlaying) toggleAutoPlay();
+            goToStep(state.currentStep + 1, true);
+          } else if (e.key === 'ArrowLeft') {
+            if (state.isPlaying) toggleAutoPlay();
+            goToStep(state.currentStep - 1, true);
+          }
+        });
+
+        updateLabReadouts();
+        goToStep(0, false);
+      }
+
+      // --------------------------------------------------------------------------
+      // 10. MAIN ANIMATION LOOP
+      // --------------------------------------------------------------------------
+      let lastTime = 0;
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.05, (now - lastTime) / 1000 || 0.016);
+        lastTime = now;
+
+        // Smooth camera damping
+        const damp = 1 - Math.exp(-6.5 * dt);
+        orbit.theta += (orbit.goalTheta - orbit.theta) * damp;
+        orbit.phi += (orbit.goalPhi - orbit.phi) * damp;
+        orbit.radius += (orbit.goalRadius - orbit.radius) * damp;
+        orbit.target.lerp(orbit.goalTarget, damp);
+
+        // Convert spherical coordinates to Cartesian camera position
+        const sinPhi = Math.sin(orbit.phi);
+        camera.position.set(
+          orbit.target.x + orbit.radius * sinPhi * Math.sin(orbit.theta),
+          orbit.target.y + orbit.radius * Math.cos(orbit.phi),
+          orbit.target.z + orbit.radius * sinPhi * Math.cos(orbit.theta)
+        );
+        camera.lookAt(orbit.target);
+
+        // Animate step draw-in progress (0 -> 1 over ~0.95s)
+        if (state.stepAnimT < 1) {
+          state.stepAnimT = Math.min(1, state.stepAnimT + dt * 1.15);
+          rebuildDynamicGeometry(state.stepAnimT);
+        }
+
+        // Auto-play progression every 4.5 seconds
+        if (state.isPlaying) {
+          state.playTimer += dt;
+          if (state.playTimer >= 4.5) {
+            state.playTimer = 0;
+            if (state.currentStep < STEPS.length - 1) {
+              goToStep(state.currentStep + 1, true);
+            } else {
+              toggleAutoPlay();
+            }
+          }
+        }
+
+        renderer.render(scene, camera);
+        updateProjectedLabels();
+      }
+
+      // Start everything safely once all resources are loaded
+      window.onload = function () {
+        try {
+          initThree();
+          initUI();
+          lastTime = performance.now();
+          animate(lastTime);
+        } catch (error) {
+          console.error('Initialization error:', error);
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
